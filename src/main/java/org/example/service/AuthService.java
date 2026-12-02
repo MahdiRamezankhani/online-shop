@@ -2,47 +2,43 @@ package org.example.service;
 
 import org.example.model.User;
 import org.example.model.UserRole;
+import org.example.repository.UserRepository;
+import org.example.security.CurrentUserProvider;
+import org.example.security.PasswordHasher;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.UUID;
 
-public class AuthService {
-    private final Map<String, User> usersById = new LinkedHashMap<>();
+/**
+ * Authentication use cases: registration, login, logout and password recovery.
+ *
+ * <p>Storage, password hashing and identifier uniqueness are delegated to collaborators. The
+ * service owns only the authentication workflow and the current session.</p>
+ */
+public class AuthService implements CurrentUserProvider {
+
+    private final UserRepository userRepository;
+    private final PasswordHasher passwordHasher;
+    private final UniqueIdentifierChecker identifierChecker;
     private User currentUser;
+
+    public AuthService(UserRepository userRepository,
+                       PasswordHasher passwordHasher,
+                       UniqueIdentifierChecker identifierChecker) {
+        this.userRepository = userRepository;
+        this.passwordHasher = passwordHasher;
+        this.identifierChecker = identifierChecker;
+    }
 
     public User register(String fullName, String email, String phone, String rawPassword, UserRole role) {
         if (rawPassword == null || rawPassword.isBlank()) {
             throw new IllegalArgumentException("Password cannot be empty.");
         }
-        checkDuplicateIdentifier(email, phone, null);
+        identifierChecker.check(email, phone, null);
         String userId = "USR-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-        String passwordHash = hashPassword(rawPassword);
+        String passwordHash = passwordHasher.hash(rawPassword);
         User newUser = new User(userId, fullName, email, phone, passwordHash, role);
-        usersById.put(newUser.getId(), newUser);
+        userRepository.save(newUser);
         return newUser;
-    }
-
-    public void checkDuplicateIdentifier(String email, String phone, String excludeUserId) {
-        for (User existing : usersById.values()) {
-            if (existing.getId().equals(excludeUserId)) {
-                continue;
-            }
-            if (email != null && !email.isBlank()
-                    && existing.getEmail() != null
-                    && existing.getEmail().equalsIgnoreCase(email.trim())) {
-                throw new IllegalArgumentException("This email address is already registered.");
-            }
-            if (phone != null && !phone.isBlank()
-                    && existing.getPhone() != null
-                    && existing.getPhone().equals(phone.trim())) {
-                throw new IllegalArgumentException("This phone number is already registered.");
-            }
-        }
     }
 
     public User login(String identifier, String rawPassword) {
@@ -50,7 +46,7 @@ public class AuthService {
             throw new IllegalArgumentException("Email/phone and password must not be empty.");
         }
         User user = findByIdentifier(identifier.trim());
-        String hashedInput = hashPassword(rawPassword);
+        String hashedInput = passwordHasher.hash(rawPassword);
         if (user == null || !user.verifyPassword(hashedInput)) {
             throw new IllegalArgumentException("Invalid login credentials.");
         }
@@ -79,21 +75,23 @@ public class AuthService {
         if (user == null) {
             throw new IllegalArgumentException("No account found with the provided email or phone number.");
         }
-        user.updatePasswordHash(hashPassword(newRawPassword));
+        user.updatePasswordHash(passwordHasher.hash(newRawPassword));
     }
 
     private User findByIdentifier(String identifier) {
-        return usersById.values().stream()
-                .filter(u -> (u.getEmail() != null && u.getEmail().equalsIgnoreCase(identifier))
-                        || (u.getPhone() != null && u.getPhone().equals(identifier)))
+        return userRepository.findAll().stream()
+                .filter(user -> (user.getEmail() != null && user.getEmail().equalsIgnoreCase(identifier))
+                        || (user.getPhone() != null && user.getPhone().equals(identifier)))
                 .findFirst()
                 .orElse(null);
     }
 
+    @Override
     public User getCurrentUser() {
         return currentUser;
     }
 
+    @Override
     public User requireLoggedInUser() {
         if (currentUser == null) {
             throw new IllegalStateException("Authentication required: Please log in first.");
@@ -101,21 +99,12 @@ public class AuthService {
         return currentUser;
     }
 
+    @Override
     public User requireAdminUser() {
         User user = requireLoggedInUser();
         if (user.getRole() != UserRole.ADMIN) {
             throw new IllegalStateException("Access denied: Administrator privileges required.");
         }
         return user;
-    }
-
-    private String hashPassword(String rawPassword) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] encoded = digest.digest(rawPassword.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(encoded);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("Failed to hash password.", e);
-        }
     }
 }

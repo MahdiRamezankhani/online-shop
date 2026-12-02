@@ -125,11 +125,6 @@ public class User {
         this.active = false;
     }
 
-    public String toProfileSummary() {
-        return String.format("ID: %s | Name: %s | Email: %s | Phone: %s | Role: %s | Addresses: %d",
-                id, fullName, email != null ? email : "-", phone != null ? phone : "-", role, addresses.size());
-    }
-
     public String getId() {
         return id;
     }
