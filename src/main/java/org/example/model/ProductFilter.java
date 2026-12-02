@@ -1,5 +1,11 @@
 package org.example.model;
 
+/**
+ * Immutable multi-criteria product filter supplied by the presentation layer.
+ *
+ * <p>The filter is translated into a composed {@link ProductSpecification}, so the catalog service
+ * only evaluates a predicate and never enumerates filter fields itself.</p>
+ */
 public final class ProductFilter {
     private final String categoryId;
     private final Double minPrice;
@@ -28,6 +34,29 @@ public final class ProductFilter {
         this.brand = brand;
         this.minRating = minRating;
         this.onlyInStock = onlyInStock;
+    }
+
+    public ProductSpecification toSpecification() {
+        ProductSpecification specification = ProductSpecifications.alwaysTrue();
+        if (categoryId != null && !categoryId.isBlank()) {
+            specification = specification.and(ProductSpecifications.category(categoryId));
+        }
+        if (minPrice != null) {
+            specification = specification.and(ProductSpecifications.minPrice(minPrice));
+        }
+        if (maxPrice != null) {
+            specification = specification.and(ProductSpecifications.maxPrice(maxPrice));
+        }
+        if (brand != null && !brand.isBlank()) {
+            specification = specification.and(ProductSpecifications.brand(brand));
+        }
+        if (minRating != null) {
+            specification = specification.and(ProductSpecifications.minRating(minRating));
+        }
+        if (onlyInStock) {
+            specification = specification.and(ProductSpecifications.inStock());
+        }
+        return specification;
     }
 
     public String getCategoryId() {

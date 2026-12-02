@@ -3,43 +3,51 @@ package org.example.service;
 import org.example.model.Cart;
 import org.example.model.Product;
 import org.example.model.User;
+import org.example.repository.CartRepository;
+import org.example.security.CurrentUserProvider;
 
-import java.util.HashMap;
-import java.util.Map;
-
+/**
+ * Shopping-cart use cases for the authenticated customer.
+ */
 public class CartService {
-    private final Map<String, Cart> cartsByUserId = new HashMap<>();
-    private final AuthService authService;
-    private final ProductService productService;
 
-    public CartService(AuthService authService, ProductService productService) {
-        this.authService = authService;
-        this.productService = productService;
+    private final CartRepository cartRepository;
+    private final CurrentUserProvider currentUserProvider;
+    private final ProductCatalog productCatalog;
+
+    public CartService(CartRepository cartRepository,
+                       CurrentUserProvider currentUserProvider,
+                       ProductCatalog productCatalog) {
+        this.cartRepository = cartRepository;
+        this.currentUserProvider = currentUserProvider;
+        this.productCatalog = productCatalog;
     }
 
     public Cart getMyCart() {
-        User currentUser = authService.requireLoggedInUser();
-        return cartsByUserId.computeIfAbsent(currentUser.getId(), Cart::new);
+        User currentUser = currentUserProvider.requireLoggedInUser();
+        return cartRepository.findByUserId(currentUser.getId())
+                .orElseGet(() -> {
+                    Cart cart = new Cart(currentUser.getId());
+                    cartRepository.save(cart);
+                    return cart;
+                });
     }
 
     public void addToCart(String productId, int quantity) {
         Cart cart = getMyCart();
-        Product product = productService.getProductDetailsForCustomer(productId);
+        Product product = productCatalog.getProductDetailsForCustomer(productId);
         cart.addItem(product, quantity);
     }
 
     public void updateQuantity(String productId, int newQuantity) {
-        Cart cart = getMyCart();
-        cart.updateQuantity(productId, newQuantity);
+        getMyCart().updateQuantity(productId, newQuantity);
     }
 
     public void removeFromCart(String productId) {
-        Cart cart = getMyCart();
-        cart.removeItem(productId);
+        getMyCart().removeItem(productId);
     }
 
     public void clearMyCart() {
-        Cart cart = getMyCart();
-        cart.clear();
+        getMyCart().clear();
     }
 }
