@@ -41,23 +41,6 @@ public class Order {
         return this.status == OrderStatus.PENDING_PAYMENT;
     }
 
-    public String toCustomerDetailString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(String.format("Order [%s] | Status: %s | Final Amount: $%.2f%n", id, status, totalAmount));
-        sb.append("Shipping Address: ").append(shippingAddress.formatAddress()).append("\n");
-        sb.append("Order Items:\n");
-        for (OrderItem item : items) {
-            sb.append(String.format("  - %s | Qty: %d | Unit Price: $%.2f | Subtotal: $%.2f%n",
-                    item.getProductName(), item.getQuantity(), item.getUnitPrice(), item.getSubtotal()));
-        }
-        return sb.toString();
-    }
-
-    public String toAdminSummaryString() {
-        return String.format("Order [%s] | UserID: %s | Items: %d | Total Amount: $%.2f | Status: %s",
-                id, userId, items.size(), totalAmount, status);
-    }
-
     public String getId() {
         return id;
     }

@@ -3,27 +3,35 @@ package org.example.service;
 import org.example.model.Product;
 import org.example.model.Review;
 import org.example.model.User;
+import org.example.security.CurrentUserProvider;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+/**
+ * Review use cases. A review is accepted only for a product the customer has purchased and paid
+ * for.
+ */
 public class ReviewService {
-    private final AuthService authService;
-    private final ProductService productService;
-    private final OrderService orderService;
 
-    public ReviewService(AuthService authService, ProductService productService, OrderService orderService) {
-        this.authService = authService;
-        this.productService = productService;
-        this.orderService = orderService;
+    private final CurrentUserProvider currentUserProvider;
+    private final ProductCatalog productCatalog;
+    private final OrderQueryService orderQueryService;
+
+    public ReviewService(CurrentUserProvider currentUserProvider,
+                         ProductCatalog productCatalog,
+                         OrderQueryService orderQueryService) {
+        this.currentUserProvider = currentUserProvider;
+        this.productCatalog = productCatalog;
+        this.orderQueryService = orderQueryService;
     }
 
     public Review addReviewAndRating(String productId, String comment, int rating) {
-        User user = authService.requireLoggedInUser();
-        Product product = productService.getProductInternal(productId);
+        User user = currentUserProvider.requireLoggedInUser();
+        Product product = productCatalog.requireProduct(productId);
 
-        if (!orderService.hasUserPurchasedProduct(user.getId(), productId)) {
+        if (!orderQueryService.hasUserPurchasedProduct(user.getId(), productId)) {
             throw new IllegalStateException("Only customers who have purchased and paid for this product can submit a review or rating.");
         }
 
@@ -34,7 +42,7 @@ public class ReviewService {
     }
 
     public List<String> getPublicReviewsForProduct(String productId) {
-        Product product = productService.getProductInternal(productId);
+        Product product = productCatalog.requireProduct(productId);
         return product.getReviews().stream()
                 .filter(Review::isValid)
                 .map(Review::toPublicDisplay)
