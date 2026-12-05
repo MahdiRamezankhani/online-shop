@@ -1,0 +1,273 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 9
+skinparam classFontSize 11
+skinparam classAttributeFontSize 8
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 12
+skinparam ranksep 18
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #4A5568
+  ArrowColor #4A5568
+}
+hide circle
+hide empty members
+title Online Shop - Complete class diagram - application services (all members)
+legend right
+  Complete member view: constructors, fields, accessors and business methods.
+  Visibility: - private, # protected, + public.
+end legend
+
+package "org.example.service" {
+  class AuthService {
+    - {readOnly} userRepository : UserRepository
+    - {readOnly} passwordHasher : PasswordHasher
+    - {readOnly} identifierChecker : UniqueIdentifierChecker
+    - currentUser : User
+    + AuthService(UserRepository, PasswordHasher, UniqueIdentifierChecker)
+    + register(String, String, String, String, UserRole) : User
+    + login(String, String) : User
+    + logout() : void
+    + recoverPassword(String, String) : void
+    - findByIdentifier(String) : User
+    + getCurrentUser() : User
+    + requireLoggedInUser() : User
+    + requireAdminUser() : User
+  }
+
+  class CartService {
+    - {readOnly} cartRepository : CartRepository
+    - {readOnly} currentUserProvider : CurrentUserProvider
+    - {readOnly} productCatalog : ProductCatalog
+    + CartService(CartRepository, CurrentUserProvider, ProductCatalog)
+    + getMyCart() : Cart
+    + addToCart(String, int) : void
+    + updateQuantity(String, int) : void
+    + removeFromCart(String) : void
+    + clearMyCart() : void
+  }
+
+  class CategoryService {
+    - {readOnly} categoryRepository : CategoryRepository
+    + CategoryService(CategoryRepository)
+    + createCategory(String, String) : Category
+    + getActiveCategories() : List<Category>
+    + getCategoryById(String) : Category
+  }
+
+  class CheckoutService {
+    - {readOnly} currentUserProvider : CurrentUserProvider
+    - {readOnly} cartService : CartService
+    - {readOnly} orderRepository : OrderRepository
+    + CheckoutService(CurrentUserProvider, CartService, OrderRepository)
+    + previewCheckoutTotal() : double
+    + placeOrder(String) : Order
+    - validateCartForCheckout() : Cart
+  }
+
+  interface InventoryService {
+    + {abstract} requireProduct(String) : Product
+    + {abstract} getInventoryForAdmin() : List<Product>
+    + {abstract} adjustStockByAdmin(String, int) : void
+    + {abstract} decreaseStockForPurchase(String, int) : void
+  }
+
+  class OrderQueryService {
+    - {readOnly} currentUserProvider : CurrentUserProvider
+    - {readOnly} orderRepository : OrderRepository
+    + OrderQueryService(CurrentUserProvider, OrderRepository)
+    + getMyOrders() : List<Order>
+    + getMyOrderDetails(String) : Order
+    + getAllOrdersForAdmin(OrderStatus) : List<Order>
+    + hasUserPurchasedProduct(String, String) : boolean
+    - requireOrder(String) : Order
+  }
+
+  class PaymentAuthorization <<record>> {
+    - {readOnly} approved : boolean
+    - {readOnly} confirmedAmount : double
+    - {readOnly} reference : String
+    - {readOnly} failureReason : String
+    + PaymentAuthorization(boolean, double, String, String)
+    + {static} approved(double, String) : PaymentAuthorization
+    + {static} declined(String) : PaymentAuthorization
+    + toString() : String
+    + hashCode() : int
+    + equals(Object) : boolean
+    + approved() : boolean
+    + confirmedAmount() : double
+    + reference() : String
+    + failureReason() : String
+  }
+
+  interface PaymentGateway {
+    + {abstract} authorize(String, double) : PaymentAuthorization
+  }
+
+  class PaymentService {
+    - {readOnly} currentUserProvider : CurrentUserProvider
+    - {readOnly} orderQueryService : OrderQueryService
+    - {readOnly} inventoryService : InventoryService
+    - {readOnly} paymentRepository : PaymentRepository
+    + PaymentService(CurrentUserProvider, OrderQueryService, InventoryService, PaymentRepository)
+    + processOrderPayment(String, PaymentGateway) : Payment
+    + processOrderPayment(String, boolean) : Payment
+    - verifyGatewayCallback(Payment, Order, PaymentAuthorization) : void
+  }
+
+  interface ProductCatalog {
+    + {abstract} getActiveProducts() : List<Product>
+    + {abstract} getProductDetailsForCustomer(String) : Product
+    + {abstract} requireProduct(String) : Product
+    + {abstract} searchProducts(String) : List<Product>
+    + {abstract} filterProducts(ProductFilter) : List<Product>
+    + {abstract} sortProducts(List<Product>, SortOption) : List<Product>
+    + {abstract} getProductsByCategory(String) : List<Product>
+  }
+
+  class ProductCatalogService {
+    - {static} {readOnly} MAX_SEARCH_LENGTH : int
+    - {readOnly} productRepository : ProductRepository
+    - {readOnly} categoryService : CategoryService
+    + ProductCatalogService(ProductRepository, CategoryService)
+    + getActiveProducts() : List<Product>
+    + getProductDetailsForCustomer(String) : Product
+    + requireProduct(String) : Product
+    + searchProducts(String) : List<Product>
+    + filterProducts(ProductFilter) : List<Product>
+    + sortProducts(List<Product>, SortOption) : List<Product>
+    + getProductsByCategory(String) : List<Product>
+  }
+
+  class ProductInventoryService {
+    - {readOnly} productRepository : ProductRepository
+    - {readOnly} currentUserProvider : CurrentUserProvider
+    + ProductInventoryService(ProductRepository, CurrentUserProvider)
+    + requireProduct(String) : Product
+    + getInventoryForAdmin() : List<Product>
+    + adjustStockByAdmin(String, int) : void
+    + decreaseStockForPurchase(String, int) : void
+  }
+
+  interface ProductManagement {
+    + {abstract} createProduct(String, String, String, double, int, String, List<String>) : Product
+    + {abstract} updateProduct(String, String, String, String, double, int, String) : void
+    + {abstract} deactivateProduct(String) : void
+  }
+
+  class ProductManagementService {
+    - {readOnly} productRepository : ProductRepository
+    - {readOnly} categoryService : CategoryService
+    - {readOnly} currentUserProvider : CurrentUserProvider
+    + ProductManagementService(ProductRepository, CategoryService, CurrentUserProvider)
+    + createProduct(String, String, String, double, int, String, List<String>) : Product
+    + updateProduct(String, String, String, String, double, int, String) : void
+    + deactivateProduct(String) : void
+    - requireProduct(String) : Product
+  }
+
+  class ReviewService {
+    - {readOnly} currentUserProvider : CurrentUserProvider
+    - {readOnly} productCatalog : ProductCatalog
+    - {readOnly} orderQueryService : OrderQueryService
+    + ReviewService(CurrentUserProvider, ProductCatalog, OrderQueryService)
+    + addReviewAndRating(String, String, int) : Review
+    + getPublicReviewsForProduct(String) : List<String>
+  }
+
+  class SimulatedPaymentGateway <<final>> {
+    - {readOnly} approve : boolean
+    + SimulatedPaymentGateway(boolean)
+    + authorize(String, double) : PaymentAuthorization
+  }
+
+  class UniqueIdentifierChecker {
+    - {readOnly} userRepository : UserRepository
+    + UniqueIdentifierChecker(UserRepository)
+    + check(String, String, String) : void
+  }
+
+  class UserService {
+    - {readOnly} currentUserProvider : CurrentUserProvider
+    - {readOnly} identifierChecker : UniqueIdentifierChecker
+    + UserService(CurrentUserProvider, UniqueIdentifierChecker)
+    + getProfile() : User
+    + updateProfile(String, String, String) : void
+    + addAddress(String, String, String, String, String, String, String, boolean) : Address
+    + updateAddress(String, String, String, String, String, String, String, String, boolean) : void
+    + removeAddress(String) : void
+    + getUserAddresses() : List<Address>
+  }
+
+}
+
+' ---------- Referenced model, repository and security types (stubs) ----------
+package "referenced domain / infrastructure types" {
+  class User <<model>>
+  class Product <<model>>
+  class Order <<model>>
+  class Payment <<model>>
+  class Review <<model>>
+  class Cart <<model>>
+  class Category <<model>>
+  class Address <<model>>
+  interface UserRepository <<port>>
+  interface CategoryRepository <<port>>
+  interface ProductRepository <<port>>
+  interface OrderRepository <<port>>
+  interface PaymentRepository <<port>>
+  interface CartRepository <<port>>
+  interface CurrentUserProvider <<port>>
+  interface PasswordHasher <<port>>
+}
+
+' ---------- Security realization ----------
+AuthService ..|> CurrentUserProvider
+
+' ---------- Service wiring ----------
+AuthService --> UserRepository
+AuthService --> PasswordHasher
+AuthService --> UniqueIdentifierChecker
+UniqueIdentifierChecker --> UserRepository
+UserService --> CurrentUserProvider
+UserService --> UniqueIdentifierChecker
+CategoryService --> CategoryRepository
+
+ProductCatalogService ..|> ProductCatalog
+ProductCatalogService --> ProductRepository
+ProductCatalogService --> CategoryService
+ProductInventoryService ..|> InventoryService
+ProductInventoryService --> ProductRepository
+ProductInventoryService --> CurrentUserProvider
+ProductManagementService ..|> ProductManagement
+ProductManagementService --> ProductRepository
+ProductManagementService --> CategoryService
+ProductManagementService --> CurrentUserProvider
+
+CartService --> CartRepository
+CartService --> CurrentUserProvider
+CartService --> ProductCatalog
+CheckoutService --> CurrentUserProvider
+CheckoutService --> CartService
+CheckoutService --> OrderRepository
+OrderQueryService --> CurrentUserProvider
+OrderQueryService --> OrderRepository
+
+PaymentService --> CurrentUserProvider
+PaymentService --> OrderQueryService
+PaymentService --> InventoryService
+PaymentService --> PaymentRepository
+PaymentService ..> PaymentGateway
+PaymentGateway ..> PaymentAuthorization
+SimulatedPaymentGateway ..|> PaymentGateway
+
+ReviewService --> CurrentUserProvider
+ReviewService --> ProductCatalog
+ReviewService --> OrderQueryService
+
+@enduml

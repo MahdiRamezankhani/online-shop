@@ -1,0 +1,268 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 9
+skinparam classFontSize 11
+skinparam classAttributeFontSize 8
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 12
+skinparam ranksep 18
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #4A5568
+  ArrowColor #4A5568
+}
+hide circle
+hide empty members
+title Online Shop - Complete class diagram - presentation layer (all members)
+legend right
+  Complete member view: constructors, fields, accessors and business methods.
+  Visibility: - private, # protected, + public.
+end legend
+
+package "org.example.cli" {
+  class AccountMenu {
+    - {readOnly} authService : AuthService
+    - {readOnly} io : ConsoleIO
+    + AccountMenu(AuthService, ConsoleIO)
+    + register() : void
+    + login() : void
+    + logout() : void
+    + recoverPassword() : void
+  }
+
+  class AdminMenu {
+    - {readOnly} productManagement : ProductManagement
+    - {readOnly} inventoryService : InventoryService
+    - {readOnly} orderQueryService : OrderQueryService
+    - {readOnly} io : ConsoleIO
+    + AdminMenu(ProductManagement, InventoryService, OrderQueryService, ConsoleIO)
+    + show() : void
+    - viewInventory() : void
+    - adjustStock() : void
+    - createProduct() : void
+    - editProduct() : void
+    - deactivateProduct() : void
+    - manageOrders() : void
+  }
+
+  class CartMenu {
+    - {readOnly} cartService : CartService
+    - {readOnly} io : ConsoleIO
+    + CartMenu(CartService, ConsoleIO)
+    + show() : void
+    - viewCart() : void
+    - addItem() : void
+    - updateQuantity() : void
+    - removeItem() : void
+    - clearCart() : void
+  }
+
+  class CatalogMenu {
+    - {readOnly} productCatalog : ProductCatalog
+    - {readOnly} categoryService : CategoryService
+    - {readOnly} reviewService : ReviewService
+    - {readOnly} io : ConsoleIO
+    + CatalogMenu(ProductCatalog, CategoryService, ReviewService, ConsoleIO)
+    + show() : void
+    - showProductDetails() : void
+    - search() : void
+    - filter() : void
+    - sort() : void
+    - showProductsByCategory() : void
+  }
+
+  class CheckoutMenu {
+    - {readOnly} checkoutService : CheckoutService
+    - {readOnly} orderQueryService : OrderQueryService
+    - {readOnly} userService : UserService
+    - {readOnly} paymentService : PaymentService
+    - {readOnly} io : ConsoleIO
+    + CheckoutMenu(CheckoutService, OrderQueryService, UserService, PaymentService, ConsoleIO)
+    + show() : void
+    - placeOrder() : void
+    - payForOrder() : void
+  }
+
+  class ConsoleApp {
+    - {readOnly} io : ConsoleIO
+    - {readOnly} currentUserProvider : CurrentUserProvider
+    - {readOnly} accountMenu : AccountMenu
+    - {readOnly} profileMenu : ProfileMenu
+    - {readOnly} catalogMenu : CatalogMenu
+    - {readOnly} cartMenu : CartMenu
+    - {readOnly} checkoutMenu : CheckoutMenu
+    - {readOnly} orderMenu : OrderMenu
+    - {readOnly} reviewMenu : ReviewMenu
+    - {readOnly} adminMenu : AdminMenu
+    + ConsoleApp(ConsoleIO, CurrentUserProvider, AccountMenu, ProfileMenu, CatalogMenu, CartMenu, CheckoutMenu, OrderMenu, ReviewMenu, AdminMenu)
+    + start() : void
+    - printMainMenu() : void
+  }
+
+  class ConsoleIO {
+    - {readOnly} scanner : Scanner
+    - {readOnly} out : PrintStream
+    + ConsoleIO(Scanner)
+    + ConsoleIO(Scanner, PrintStream)
+    + println(String) : void
+    + println() : void
+    + printf(String, Object...) : void
+    + print(String) : void
+    + readLine() : String
+    + readLine(String) : String
+    + readTrimmed() : String
+    + readTrimmed(String) : String
+    + readInt(String) : int
+    + readDouble(String) : double
+    + readYesNo(String) : boolean
+  }
+
+  class OrderFormatter <<final>> {
+    - OrderFormatter()
+    + {static} formatCustomerDetail(Order) : String
+    + {static} formatAdminSummary(Order) : String
+  }
+
+  class OrderMenu {
+    - {readOnly} orderQueryService : OrderQueryService
+    - {readOnly} io : ConsoleIO
+    + OrderMenu(OrderQueryService, ConsoleIO)
+    + show() : void
+    - listOrders() : void
+    - showOrderDetails() : void
+  }
+
+  class ProductFormatter <<final>> {
+    - ProductFormatter()
+    + {static} formatList(List<Product>) : String
+    + {static} formatDetail(Product) : String
+  }
+
+  class ProfileMenu {
+    - {readOnly} userService : UserService
+    - {readOnly} io : ConsoleIO
+    + ProfileMenu(UserService, ConsoleIO)
+    + show() : void
+    - editProfile() : void
+    - addAddress() : void
+    - listAddresses() : void
+    - updateAddress() : void
+    - removeAddress() : void
+  }
+
+  class ReviewMenu {
+    - {readOnly} reviewService : ReviewService
+    - {readOnly} io : ConsoleIO
+    + ReviewMenu(ReviewService, ConsoleIO)
+    + show() : void
+    - submitReview() : void
+    - viewReviews() : void
+  }
+
+  class UserFormatter <<final>> {
+    - UserFormatter()
+    + {static} formatProfile(User) : String
+  }
+
+}
+
+package "org.example" {
+  class Main {
+    + Main()
+    + {static} main(String[]) : Main
+    - {static} seedInitialData(org.example.ShopApplication) : void
+  }
+
+  class ShopApplication <<final>> {
+    - {readOnly} authService : AuthService
+    - {readOnly} userService : UserService
+    - {readOnly} categoryService : CategoryService
+    - {readOnly} productCatalog : ProductCatalog
+    - {readOnly} inventoryService : InventoryService
+    - {readOnly} productManagement : ProductManagement
+    - {readOnly} cartService : CartService
+    - {readOnly} checkoutService : CheckoutService
+    - {readOnly} orderQueryService : OrderQueryService
+    - {readOnly} paymentService : PaymentService
+    - {readOnly} reviewService : ReviewService
+    + ShopApplication()
+    + createConsoleApp(Scanner) : ConsoleApp
+    + createConsoleApp(Scanner, PrintStream) : ConsoleApp
+    + authService() : AuthService
+    + userService() : UserService
+    + categoryService() : CategoryService
+    + productCatalog() : ProductCatalog
+    + inventoryService() : InventoryService
+    + productManagement() : ProductManagement
+    + cartService() : CartService
+    + checkoutService() : CheckoutService
+    + orderQueryService() : OrderQueryService
+    + paymentService() : PaymentService
+    + reviewService() : ReviewService
+  }
+
+}
+
+' ---------- Presentation collaborators (reference stubs) ----------
+package "referenced application services" {
+  class AuthService <<service>>
+  class UserService <<service>>
+  class CategoryService <<service>>
+  interface ProductCatalog <<port>>
+  class CartService <<service>>
+  class CheckoutService <<service>>
+  class OrderQueryService <<service>>
+  class PaymentService <<service>>
+  class ReviewService <<service>>
+  interface ProductManagement <<port>>
+  interface InventoryService <<port>>
+}
+
+' ---------- Shell wiring ----------
+ConsoleApp o-- AccountMenu
+ConsoleApp o-- ProfileMenu
+ConsoleApp o-- CatalogMenu
+ConsoleApp o-- CartMenu
+ConsoleApp o-- CheckoutMenu
+ConsoleApp o-- OrderMenu
+ConsoleApp o-- ReviewMenu
+ConsoleApp o-- AdminMenu
+ConsoleApp --> ConsoleIO
+ConsoleApp --> AuthService : session status
+
+' ---------- Menu collaborators ----------
+AccountMenu --> AuthService
+ProfileMenu --> UserService
+CatalogMenu --> ProductCatalog
+CatalogMenu --> CategoryService
+CatalogMenu --> ReviewService
+CartMenu --> CartService
+CheckoutMenu --> CheckoutService
+CheckoutMenu --> OrderQueryService
+CheckoutMenu --> PaymentService
+CheckoutMenu --> UserService
+OrderMenu --> OrderQueryService
+ReviewMenu --> ReviewService
+AdminMenu --> ProductManagement
+AdminMenu --> InventoryService
+AdminMenu --> OrderQueryService
+
+' ---------- Formatters ----------
+CatalogMenu ..> ProductFormatter
+ProfileMenu ..> UserFormatter
+OrderMenu ..> OrderFormatter
+AdminMenu ..> OrderFormatter
+
+' ---------- Composition root ----------
+Main --> ShopApplication
+ShopApplication ..> ConsoleApp : creates
+ShopApplication ..> AuthService : wires
+ShopApplication ..> ProductCatalog : wires
+ShopApplication ..> CheckoutService : wires
+ShopApplication ..> PaymentService : wires
+
+@enduml

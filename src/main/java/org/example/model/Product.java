@@ -21,6 +21,9 @@ public class Product {
 
     public Product(String id, String name, String brand, String description,
                    double price, int stockQuantity, Category category, List<String> imageUrls) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Product ID cannot be empty.");
+        }
         validateProductFields(name, price, stockQuantity, category);
         this.id = id.trim();
         this.name = name.trim();
@@ -40,8 +43,8 @@ public class Product {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Product name cannot be empty.");
         }
-        if (price < 0) {
-            throw new IllegalArgumentException("Product price cannot be negative.");
+        if (!Double.isFinite(price) || price < 0) {
+            throw new IllegalArgumentException("Product price must be a finite, non-negative value.");
         }
         if (stockQuantity < 0) {
             throw new IllegalArgumentException("Product stock quantity cannot be negative.");
@@ -94,9 +97,13 @@ public class Product {
     }
 
     public void addReview(Review review) {
-        if (review != null && review.isValid()) {
-            this.reviews.add(review);
+        if (review == null) {
+            throw new IllegalArgumentException("Review cannot be null.");
         }
+        if (!review.isValid()) {
+            throw new IllegalArgumentException("Only valid reviews can be attached to a product.");
+        }
+        this.reviews.add(review);
     }
 
     public double getAverageRating() {

@@ -57,11 +57,21 @@ public class ConsoleIO {
     }
 
     public int readInt(String prompt) {
-        return Integer.parseInt(readTrimmed(prompt));
+        String raw = readTrimmed(prompt);
+        try {
+            return Integer.parseInt(raw);
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Please enter a valid integer: '" + raw + "'.");
+        }
     }
 
     public double readDouble(String prompt) {
-        return Double.parseDouble(readTrimmed(prompt));
+        String raw = readTrimmed(prompt);
+        try {
+            return Double.parseDouble(raw);
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Please enter a valid number: '" + raw + "'.");
+        }
     }
 
     public boolean readYesNo(String prompt) {

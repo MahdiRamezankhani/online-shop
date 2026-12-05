@@ -15,6 +15,18 @@ public class Review {
     private boolean valid;
 
     public Review(String id, String productId, String userId, String authorDisplayName, String comment, int rating) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Review ID cannot be empty.");
+        }
+        if (productId == null || productId.isBlank()) {
+            throw new IllegalArgumentException("Reviewed product ID cannot be empty.");
+        }
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("Review author ID cannot be empty.");
+        }
+        if (authorDisplayName == null || authorDisplayName.isBlank()) {
+            throw new IllegalArgumentException("Review author name cannot be empty.");
+        }
         if (comment == null || comment.isBlank()) {
             throw new IllegalArgumentException("Review comment cannot be empty.");
         }

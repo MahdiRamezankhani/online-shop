@@ -11,8 +11,14 @@ public class Payment {
     private final LocalDateTime timestamp;
 
     public Payment(String id, String orderId, double amount) {
-        if (amount < 0) {
-            throw new IllegalArgumentException("Payment amount cannot be negative.");
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Payment ID cannot be empty.");
+        }
+        if (orderId == null || orderId.isBlank()) {
+            throw new IllegalArgumentException("Payment order ID cannot be empty.");
+        }
+        if (!Double.isFinite(amount) || amount < 0) {
+            throw new IllegalArgumentException("Payment amount must be a finite, non-negative value.");
         }
         this.id = id;
         this.orderId = orderId;

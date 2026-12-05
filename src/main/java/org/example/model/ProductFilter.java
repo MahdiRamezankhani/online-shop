@@ -1,5 +1,7 @@
 package org.example.model;
 
+import java.util.Objects;
+
 /**
  * Immutable multi-criteria product filter supplied by the presentation layer.
  *
@@ -16,11 +18,11 @@ public final class ProductFilter {
 
     public ProductFilter(String categoryId, Double minPrice, Double maxPrice,
                          String brand, Integer minRating, boolean onlyInStock) {
-        if (minPrice != null && minPrice < 0) {
-            throw new IllegalArgumentException("Minimum price cannot be negative.");
+        if (minPrice != null && (!Double.isFinite(minPrice) || minPrice < 0)) {
+            throw new IllegalArgumentException("Minimum price must be a finite, non-negative value.");
         }
-        if (maxPrice != null && maxPrice < 0) {
-            throw new IllegalArgumentException("Maximum price cannot be negative.");
+        if (maxPrice != null && (!Double.isFinite(maxPrice) || maxPrice < 0)) {
+            throw new IllegalArgumentException("Maximum price must be a finite, non-negative value.");
         }
         if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
             throw new IllegalArgumentException("Minimum price cannot be greater than maximum price.");
@@ -81,5 +83,26 @@ public final class ProductFilter {
 
     public boolean isOnlyInStock() {
         return onlyInStock;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof ProductFilter that)) {
+            return false;
+        }
+        return onlyInStock == that.onlyInStock
+                && Objects.equals(categoryId, that.categoryId)
+                && Objects.equals(minPrice, that.minPrice)
+                && Objects.equals(maxPrice, that.maxPrice)
+                && Objects.equals(brand, that.brand)
+                && Objects.equals(minRating, that.minRating);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(categoryId, minPrice, maxPrice, brand, minRating, onlyInStock);
     }
 }

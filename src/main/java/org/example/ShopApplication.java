@@ -40,6 +40,7 @@ import org.example.service.ReviewService;
 import org.example.service.UniqueIdentifierChecker;
 import org.example.service.UserService;
 
+import java.io.PrintStream;
 import java.util.Scanner;
 
 /**
@@ -87,7 +88,11 @@ public final class ShopApplication {
     }
 
     public ConsoleApp createConsoleApp(Scanner scanner) {
-        ConsoleIO io = new ConsoleIO(scanner);
+        return createConsoleApp(scanner, System.out);
+    }
+
+    public ConsoleApp createConsoleApp(Scanner scanner, PrintStream out) {
+        ConsoleIO io = new ConsoleIO(scanner, out);
         return new ConsoleApp(
                 io,
                 authService,
