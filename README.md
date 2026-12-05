@@ -232,10 +232,11 @@ The full analysis (violation, affected classes, rationale, refactoring, result) 
   `refactor`, `docs`, `chore`; summaries are imperative and at most 72 characters.
 
 > **Repository status:** the GitHub remote is
-> [`MahdiRamezankhani/online-shop`](https://github.com/MahdiRamezankhani/online-shop). The personal
-> branch, feature branch, Pull Requests and the final `main` merge are recorded on the remote as
-> part of the final delivery. The project owner is the sole member of this submission, so a second
-> reviewer is not claimed.
+> [`MahdiRamezankhani/online-shop`](https://github.com/MahdiRamezankhani/online-shop). The workflow
+> was executed on the remote: PR #1 (`feature/domain-model-and-qa` → `member-1`), PR #2
+> (`member-1` → `develop`) and PR #3 (`develop` → `main`) are merged. `main` contains the final
+> verified version. The project owner is the sole member of this submission, so a second reviewer
+> is not claimed.
 
 ## 11. Team
 
