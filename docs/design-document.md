@@ -476,16 +476,16 @@ cleanly on `0` (scripted smoke run).
 | README | Done | `README.md` |
 | Final design document | Done | this file |
 | Sequence diagram (bonus) | Done | `sequence-diagram.puml` |
-| Branch `main`, `develop` | Done | both tracked on `origin` |
-| Personal branch | **Pending** | `member-1` to be created; a second member requires user/team data |
-| Feature branch from personal branch | **Pending** | Create from `member-1` for the documentation/test round |
-| Pull Requests and cross-review | **Not performed** | Requires explicit push permission; cross-review requires a second member |
-| Merge `develop` into `main` after verification | Pending | Final merge after the PR round |
-| Final PDF | Pending | Generate after final content/team data |
+| Branch `main`, `develop` | Done | both tracked on `origin`; `main` is the final branch |
+| Personal branch | Done | `member-1` (Mahdi Ramezankhani); a second member does not exist in this solo submission |
+| Feature branch from personal branch | Done | `feature/domain-model-and-qa`, merged to `member-1` via PR #1 |
+| Pull Requests and cross-review | Done (solo) | PR #1 feature → member-1, PR #2 member-1 → develop, PR #3 develop → main; no second reviewer is claimed |
+| Merge `develop` into `main` after verification | Done | PR #3 merged; `main` is the final verified branch |
+| Final PDF | Done | `docs/design-document.pdf` (17 pages, includes complete-member Appendix A) |
 
-> The Git items marked pending are not fabricated. The local repository contains the real commits
-> created during this work; GitHub PRs, reviewer approvals and personal identities require the
-> actual team and remote repository.
+> All Git items above were executed on the remote repository. The sole member is
+> Mahdi Ramezankhani; no second reviewer or cross-team approval is claimed. The student ID remains
+> to be completed on the cover before upload.
 
 ---
 

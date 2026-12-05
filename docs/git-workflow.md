@@ -129,29 +129,30 @@ PR description checklist:
 
 ---
 
-## 6. Current status and next commands
+## 6. Final status
 
-The local repository is at `4e5733d`; all three existing branches point to it. The working tree
-contains the new domain-model documentation, tests and fixes from this round.
+The workflow has been executed on GitHub:
 
-Suggested sequence after the owner approves the local changes:
+| Step | Result |
+| :--- | :--- |
+| Personal branch | `member-1` created from `develop` and pushed |
+| Feature branch | `feature/domain-model-and-qa` created from `member-1` |
+| Feature → personal | PR #1 merged |
+| Personal → develop | PR #2 merged |
+| Develop → main | PR #3 merged |
+| Final branch | `main` contains the verified release |
+| Verification | `mvn clean test` 36/36; `mvn package` success; packaged JAR smoke run |
+
+The feature branch is intentionally retained for history. The working tree is clean except for the
+two untracked course reference PDFs (`docs/clean-code.pdf`, `docs/java-code-conventions.pdf`),
+which are not project deliverables.
+
+Reproduce the verification from a clean checkout:
 
 ```bash
-# from the project root
-git switch develop
-git pull --ff-only origin develop
-git switch -c member-1
-
-# commit the documentation, fixes and tests (small commits)
-git add docs/domain-model docs/requirements-checklist.md docs/git-workflow.md
-git commit -m "docs: add domain model and traceability documentation"
-
-git add src/main/java src/test/java
-git commit -m "test: harden domain invariants and service rules"
-
-# push the personal branch
-git push -u origin member-1
+git switch main
+git pull --ff-only origin main
+mvn clean test
+mvn clean package
+java -jar target/online-shop-1.0-SNAPSHOT.jar
 ```
-
-Then create the feature branch, PRs and the final `main` merge as described in §4. Pushing and PR
-creation require the owner's explicit permission.
