@@ -110,7 +110,9 @@ online-shop/
 │   └── diagrams/
 │       ├── class-diagram.puml          # readable domain + application overview
 │       ├── class-diagram-presentation.puml
-│       ├── class-diagram-full.puml     # complete member view (all methods/accessors)
+│       ├── class-diagram-domain-full.puml       # complete domain members
+│       ├── class-diagram-services-full.puml     # complete service members
+│       ├── class-diagram-infrastructure-full.puml
 │       ├── class-diagram-presentation-full.puml
 │       ├── object-diagram.puml
 │       ├── activity-diagram.puml
