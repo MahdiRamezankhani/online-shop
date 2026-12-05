@@ -1,0 +1,150 @@
+@page {
+  size: A4 portrait;
+  margin: 15mm 14mm 16mm 14mm;
+}
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  font-family: "Segoe UI", "Calibri", Arial, sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.42;
+  color: #1a202c;
+  max-width: 100%;
+}
+
+h1 {
+  font-size: 20pt;
+  color: #1a365d;
+  border-bottom: 2px solid #2b6cb0;
+  padding-bottom: 5px;
+  margin: 0 0 14px 0;
+  page-break-before: auto;
+}
+
+h2 {
+  font-size: 14pt;
+  color: #1a365d;
+  border-bottom: 1px solid #cbd5e0;
+  padding-bottom: 3px;
+  margin-top: 18px;
+  page-break-after: avoid;
+}
+
+h3 {
+  font-size: 11.5pt;
+  color: #2c5282;
+  margin-top: 14px;
+  page-break-after: avoid;
+}
+
+p, li {
+  orphans: 3;
+  widows: 3;
+}
+
+a {
+  color: #2b6cb0;
+  text-decoration: none;
+}
+
+code {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 8.5pt;
+  background: #f1f5f9;
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+pre {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  page-break-inside: avoid;
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0 12px 0;
+  font-size: 8.4pt;
+  page-break-inside: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  page-break-inside: avoid;
+}
+
+th {
+  background: #edf2f7;
+  color: #1a365d;
+  text-align: left;
+  font-weight: 600;
+}
+
+th, td {
+  border: 1px solid #cbd5e0;
+  padding: 4px 6px;
+  vertical-align: top;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 10px auto;
+  page-break-inside: avoid;
+}
+
+blockquote {
+  border-left: 4px solid #2b6cb0;
+  background: #f7fafc;
+  margin: 10px 0;
+  padding: 8px 12px;
+  color: #2d3748;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 16px 0;
+}
+
+ul, ol {
+  padding-left: 20px;
+}
+
+.page-break {
+  page-break-before: always;
+}
+
+/* Pandoc table of contents */
+#TOC {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 10px 0 18px 0;
+}
+
+#TOC ul {
+  margin: 4px 0;
+}
+
+#TOC a {
+  color: #2d3748;
+}
