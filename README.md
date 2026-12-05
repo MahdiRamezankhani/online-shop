@@ -244,7 +244,7 @@ The full analysis (violation, affected classes, rationale, refactoring, result) 
 
 | Role | Name | Student ID | GitHub |
 | :--- | :--- | :--- | :--- |
-| Software architect / developer | Mahdi Ramezankhani | _[Student ID]_ | [@MahdiRamezankhani](https://github.com/MahdiRamezankhani) |
+| Software architect / developer | Mahdi Ramezankhani | 40113414 | [@MahdiRamezankhani](https://github.com/MahdiRamezankhani) |
 | Reviewer / developer | — (solo submission) | — | — |
 
 ## 12. Known limitations
