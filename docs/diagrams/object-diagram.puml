@@ -10,7 +10,7 @@ skinparam object {
   BorderColor #4A5568
 }
 hide empty members
-title Online Shop - UML Object Diagram (checkout scenario snapshot)
+title Online Shop - UML Object Diagram (post-checkout state snapshot)
 
 object "sara : User" as sara {
   id = "USR-4B2D7E"
@@ -124,6 +124,8 @@ review ..> sara : authorId
 note bottom of order
   The order item stores the product name and unit price captured at
   checkout; it remains valid if the product is later edited or deactivated.
+  The ASUS laptop in Sara's cart is a separate, not-yet-checked-out basket;
+  the paid order below is for one copy of Clean Code.
 end note
 
 @enduml

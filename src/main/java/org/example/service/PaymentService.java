@@ -3,6 +3,7 @@ package org.example.service;
 import org.example.model.Order;
 import org.example.model.OrderItem;
 import org.example.model.Payment;
+import org.example.model.Product;
 import org.example.repository.PaymentRepository;
 import org.example.security.CurrentUserProvider;
 
@@ -66,6 +67,15 @@ public class PaymentService {
                 || Double.compare(authorization.confirmedAmount(), order.getTotalAmount()) != 0) {
             payment.markFailed("Payment amount mismatch.");
             throw new IllegalStateException("Verified gateway amount does not match the order total.");
+        }
+
+        for (OrderItem item : order.getItems()) {
+            Product product = inventoryService.requireProduct(item.getProductId());
+            if (!product.isAvailableForPurchase(item.getQuantity())) {
+                String reason = "Insufficient stock for product: " + product.getName();
+                payment.markFailed(reason);
+                throw new IllegalStateException(reason);
+            }
         }
 
         for (OrderItem item : order.getItems()) {

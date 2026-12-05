@@ -1,0 +1,164 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 9
+skinparam classFontSize 11
+skinparam classAttributeFontSize 8
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 12
+skinparam ranksep 18
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #4A5568
+  ArrowColor #4A5568
+}
+hide circle
+hide empty members
+title Online Shop - Complete class diagram - repositories and security (all members)
+legend right
+  Complete member view: constructors, fields, accessors and business methods.
+  Visibility: - private, # protected, + public.
+end legend
+
+package "org.example.repository" {
+  interface CartRepository {
+    + {abstract} save(Cart) : void
+    + {abstract} findByUserId(String) : Optional<Cart>
+  }
+
+  interface CategoryRepository {
+    + {abstract} save(Category) : void
+    + {abstract} findById(String) : Optional<Category>
+    + {abstract} findAll() : List<Category>
+  }
+
+  class InMemoryCartRepository <<final>> {
+    - {readOnly} cartsByUserId : Map<String, Cart>
+    + InMemoryCartRepository()
+    + save(Cart) : void
+    + findByUserId(String) : Optional<Cart>
+  }
+
+  class InMemoryCategoryRepository <<final>> {
+    - {readOnly} categoriesById : Map<String, Category>
+    + InMemoryCategoryRepository()
+    + save(Category) : void
+    + findById(String) : Optional<Category>
+    + findAll() : List<Category>
+  }
+
+  class InMemoryOrderRepository <<final>> {
+    - {readOnly} ordersById : Map<String, Order>
+    + InMemoryOrderRepository()
+    + save(Order) : void
+    + findById(String) : Optional<Order>
+    + findAll() : List<Order>
+  }
+
+  class InMemoryPaymentRepository <<final>> {
+    - {readOnly} paymentsById : Map<String, Payment>
+    + InMemoryPaymentRepository()
+    + save(Payment) : void
+    + findById(String) : Optional<Payment>
+    + findByOrderId(String) : List<Payment>
+    + findAll() : List<Payment>
+  }
+
+  class InMemoryProductRepository <<final>> {
+    - {readOnly} productsById : Map<String, Product>
+    + InMemoryProductRepository()
+    + save(Product) : void
+    + findById(String) : Optional<Product>
+    + findAll() : List<Product>
+  }
+
+  class InMemoryUserRepository <<final>> {
+    - {readOnly} usersById : Map<String, User>
+    + InMemoryUserRepository()
+    + save(User) : void
+    + findById(String) : Optional<User>
+    + findByEmail(String) : Optional<User>
+    + findByPhone(String) : Optional<User>
+    + findAll() : List<User>
+  }
+
+  interface OrderRepository {
+    + {abstract} save(Order) : void
+    + {abstract} findById(String) : Optional<Order>
+    + {abstract} findAll() : List<Order>
+  }
+
+  interface PaymentRepository {
+    + {abstract} save(Payment) : void
+    + {abstract} findById(String) : Optional<Payment>
+    + {abstract} findByOrderId(String) : List<Payment>
+    + {abstract} findAll() : List<Payment>
+  }
+
+  interface ProductRepository {
+    + {abstract} save(Product) : void
+    + {abstract} findById(String) : Optional<Product>
+    + {abstract} findAll() : List<Product>
+  }
+
+  interface UserRepository {
+    + {abstract} save(User) : void
+    + {abstract} findById(String) : Optional<User>
+    + {abstract} findByEmail(String) : Optional<User>
+    + {abstract} findByPhone(String) : Optional<User>
+    + {abstract} findAll() : List<User>
+  }
+
+}
+
+package "org.example.security" {
+  interface CurrentUserProvider {
+    + {abstract} getCurrentUser() : User
+    + {abstract} requireLoggedInUser() : User
+    + {abstract} requireAdminUser() : User
+  }
+
+  interface PasswordHasher {
+    + {abstract} hash(String) : String
+  }
+
+  class Sha256PasswordHasher <<final>> {
+    + Sha256PasswordHasher()
+    + hash(String) : String
+  }
+
+}
+
+' ---------- Referenced domain types (stubs) ----------
+package "referenced domain types" {
+  class User <<model>>
+  class Category <<model>>
+  class Product <<model>>
+  class Order <<model>>
+  class Payment <<model>>
+  class Cart <<model>>
+}
+
+' ---------- Repository realizations ----------
+UserRepository <|.. InMemoryUserRepository
+CategoryRepository <|.. InMemoryCategoryRepository
+ProductRepository <|.. InMemoryProductRepository
+OrderRepository <|.. InMemoryOrderRepository
+PaymentRepository <|.. InMemoryPaymentRepository
+CartRepository <|.. InMemoryCartRepository
+
+' ---------- Security realization ----------
+PasswordHasher <|.. Sha256PasswordHasher
+
+' ---------- Aggregate references ----------
+UserRepository ..> User : stores
+CategoryRepository ..> Category : stores
+ProductRepository ..> Product : stores
+OrderRepository ..> Order : stores
+PaymentRepository ..> Payment : stores
+CartRepository ..> Cart : stores
+
+@enduml

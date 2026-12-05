@@ -1,5 +1,7 @@
 package org.example.model;
 
+import java.util.Objects;
+
 public final class CartItem {
     private final Product product;
     private final int quantity;
@@ -25,5 +27,22 @@ public final class CartItem {
 
     public int getQuantity() {
         return quantity;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof CartItem cartItem)) {
+            return false;
+        }
+        return quantity == cartItem.quantity
+                && product.getId().equals(cartItem.product.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(product.getId(), quantity);
     }
 }

@@ -5,7 +5,9 @@
 **Project:** Online Shop console application
 **Version:** 2.0 (Phase 2)
 **Date:** December 2026
-**Team:** _[Team Member 1]_ · _[Team Member 2]_
+**Team:** Mahdi Ramezankhani (sole member) · GitHub: [@MahdiRamezankhani](https://github.com/MahdiRamezankhani)
+**Student ID:** _[to be completed]_
+**Repository:** <https://github.com/MahdiRamezankhani/online-shop>
 
 ---
 
@@ -41,6 +43,17 @@ or external payment provider is shown because the implementation contains none.
 
 The project is an educational single-process application. Persistence is in memory; the process
 starts with deterministic seed data and loses all state when it exits.
+
+### 1.1 Team and task division
+
+This is a solo submission by **Mahdi Ramezankhani** ([@MahdiRamezankhani](https://github.com/MahdiRamezankhani)).
+The student performed all roles: domain modeling, architecture, refactoring, implementation,
+testing, UML modeling, documentation and Git workflow. No second reviewer is claimed. The student
+ID is to be completed on the cover before upload; the repository link is
+<https://github.com/MahdiRamezankhani/online-shop>.
+
+The domain-level specification is in [`domain-model/domain-model.md`](domain-model/domain-model.md)
+and the story/activity traceability in [`domain-model/traceability.md`](domain-model/traceability.md).
 
 ---
 
@@ -80,12 +93,21 @@ starts with deterministic seed data and loses all state when it exits.
 
 ## 3. Class Diagram
 
-The class model is presented in two consistent views so that notation and members remain readable:
+The class model is presented in two complementary forms: readable overview diagrams and complete
+member views.
 
-- **Domain and application layers** — `docs/diagrams/class-diagram.puml`
-- **Presentation layer** — `docs/diagrams/class-diagram-presentation.puml`
+- **Overview (domain and application layers)** — `docs/diagrams/class-diagram.puml`
+- **Overview (presentation layer)** — `docs/diagrams/class-diagram-presentation.puml`
+- **Complete member view (domain model)** — `docs/diagrams/class-diagram-domain-full.puml`
+- **Complete member view (application services)** — `docs/diagrams/class-diagram-services-full.puml`
+- **Complete member view (repositories and security)** — `docs/diagrams/class-diagram-infrastructure-full.puml`
+- **Complete member view (presentation)** — `docs/diagrams/class-diagram-presentation-full.puml`
 
-Together they include every production class, interface, enumeration and record.
+The overview diagrams emphasize structure and business methods. The complete views are generated
+from the compiled bytecode and include every constructor, field, accessor and method; they are the
+authoritative answer to the “attributes and methods must not be omitted” requirement. Together the
+six views include every production class, interface, enumeration and record.
+
 
 ### 3.1 Domain and application layers
 
@@ -93,10 +115,10 @@ Together they include every production class, interface, enumeration and record.
 
 *Editable source: `docs/diagrams/class-diagram.puml`.*
 
-**Notation.** `-` private, `+` public. Constructors and trivial accessors are omitted for
-readability; all fields and business methods are shown. Interfaces use the `<<interface>>`
-stereotype, records `<<record>>`, enumerations `<<enumeration>>`, and utility classes
-`<<utility>>`.
+**Notation.** `-` private, `+` public. This overview omits constructors and trivial accessors for
+readability; all fields and business methods are shown. The complete member views in §3.3 include
+every method. Interfaces use the `<<interface>>` stereotype, records `<<record>>`, enumerations
+`<<enumeration>>`, and utility classes `<<utility>>`.
 
 **Domain relationships and multiplicities.**
 
@@ -132,6 +154,23 @@ stereotype, records `<<record>>`, enumerations `<<enumeration>>`, and utility cl
 the application services it uses. `ConsoleIO` isolates `Scanner`/`PrintStream`. The three formatter
 classes own console text, keeping the domain model presentation-agnostic. `ShopApplication` is the
 composition root; `Main` only seeds data and starts the CLI.
+
+### 3.3 Complete member views
+
+The overview diagrams are deliberately readable, so they omit constructors and trivial accessors.
+To satisfy the requirement that **every attribute and every method** be present, four additional
+views are generated from the compiled classes with `javap -p`:
+
+| View | Source | Rendered |
+| :--- | :--- | :--- |
+| Domain model | `docs/diagrams/class-diagram-domain-full.puml` | `class-diagram-domain-full.png` / `.svg` |
+| Application services | `docs/diagrams/class-diagram-services-full.puml` | `class-diagram-services-full.png` / `.svg` |
+| Repositories and security | `docs/diagrams/class-diagram-infrastructure-full.puml` | `class-diagram-infrastructure-full.png` / `.svg` |
+| Presentation and composition | `docs/diagrams/class-diagram-presentation-full.puml` | `class-diagram-presentation-full.png` / `.svg` |
+
+These views include constructors, private fields, public/protected/private methods, accessors,
+`equals`/`hashCode`, enum constants and service helpers. Cross-layer reference stubs are marked
+`<<model>>`, `<<port>>` or `<<service>>` so the dependency direction remains visible.
 
 ---
 
@@ -364,11 +403,11 @@ and presentation. No abstraction was added for a single-use class with no variat
 
 ### 12.1 Build and tests
 
-Executed with Eclipse Temurin JDK 17.0.21.1 and Maven 3.9.9:
+Executed with Eclipse Temurin JDK 17.0.21.1+2 and Maven 3.9.11:
 
 ```
 mvn clean test
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 36, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
@@ -378,18 +417,18 @@ BUILD SUCCESS
 java -jar target/online-shop-1.0-SNAPSHOT.jar
 ```
 
-The packaged JAR starts, seeds data, renders the main menu and exits cleanly on `0`.
+The packaged JAR starts, seeds data, renders the main menu, lists the seeded products and exits
+cleanly on `0` (scripted smoke run).
 
 ### 12.2 Test coverage of business paths
 
-| Test | Path |
-| :--- | :--- |
-| `testUserRegistrationLoginAndProfileManagement` | Registration, duplicate rejection, login, profile formatting, address creation |
-| `testProductSearchFilterAndSort` | Search, multi-criteria filter, sorting |
-| `testEndToEndCartCheckoutPaymentAndReviewFlow` | Cart → order → failed payment → successful payment → stock → review |
-| `testDeactivatedProductPreservesOrderHistory` | Admin deactivation, historical order snapshot |
-| `testPasswordHasherIsDeterministicAndDoesNotExposeRawPassword` | Hashing contract |
-| `testPaymentCanUseAnyGatewayImplementation` | LSP/DIP substitution of `PaymentGateway` |
+| Test class | Tests | Paths covered |
+| :--- | ---: | :--- |
+| `OnlineShopTest` | 6 | Original end-to-end regression: registration/profile, search/filter/sort, cart → checkout → failed/successful payment → review, deactivation/order history, hashing, gateway substitution |
+| `DomainModelTest` | 11 | User/address invariants, product stock/sales, cart totals/limits, order snapshots/transitions, order-item value equality, payment terminal states, review validation/average, filter composition, sort comparators, category lifecycle |
+| `ServiceBusinessRulesTest` | 15 | Duplicate identifiers, login/recovery/deactivation, admin guards, profile uniqueness, cart limits, checkout ownership/empty cart, immutable order snapshot, declined/successful payment, double payment, amount mismatch, all-items stock pre-validation, verified reviews, inventory floor, catalog validation, order ownership |
+| `CliWorkflowTest` | 4 | Guest registration/login/browse/order-list/exit, unauthenticated cart error, friendly invalid-number error, unknown menu option |
+| **Total** | **36** | All reported by `mvn clean test` with zero failures |
 
 ### 12.3 Static consistency checks
 
@@ -404,9 +443,14 @@ The packaged JAR starts, seeds data, renders the main menu and exits cleanly on 
 
 - In-memory persistence; state is lost on exit.
 - SHA-256 is unsalted (retained for Phase 1 compatibility).
-- No concurrency control or transactions.
+- No concurrency control or transactions; the single-threaded console avoids races.
 - The payment gateway is simulated.
-- A mid-loop inventory failure can leave partial stock deductions (pre-existing behaviour).
+- `OrderStatus.CANCELLED` exists and is filterable, but no cancellation use case is exposed.
+- Password recovery accepts the identifier and a new password without out-of-band verification
+  (Phase 1 behaviour retained for compatibility).
+- Money is represented as `double`; a production system should use `BigDecimal`.
+- Stock is pre-validated for every order item before deduction; a concurrent modification between
+  validation and deduction is still possible in a future multi-threaded deployment.
 
 ---
 
@@ -415,7 +459,9 @@ The packaged JAR starts, seeds data, renders the main menu and exits cleanly on 
 | Requirement | Status | Evidence |
 | :--- | :--- | :--- |
 | Analyze the existing system | Done | `solid-refactoring-report.md`, section 1–2 |
-| Class diagram (all relevant classes, members, relationships) | Done | `class-diagram.puml` + `class-diagram-presentation.puml` |
+| Class diagram (all relevant classes, members, relationships) | Done | Six views: two overviews + four complete member views generated from bytecode |
+| Domain-model specification (entities, value objects, attributes, methods, rules) | Done | `docs/domain-model/domain-model.md` |
+| Activities/user stories mapped to methods | Done | `docs/domain-model/traceability.md` |
 | Object diagram | Done | `object-diagram.puml` |
 | Activity diagram (swimlanes, decisions, initial/final) | Done | `activity-diagram.puml` |
 | Component diagram | Done | `component-diagram.puml` |
@@ -426,15 +472,16 @@ The packaged JAR starts, seeds data, renders the main menu and exits cleanly on 
 | LSP review | Done | report §4 (no hierarchy existed; contract checks) |
 | ISP review and refactoring | Done | report §5 |
 | DIP review and refactoring | Done | report §6 |
-| Behaviour preserved | Done | 6/6 tests, CLI smoke run |
+| Behaviour preserved | Done | Original 6 tests + 30 new tests = 36/36 passing; CLI smoke run |
 | README | Done | `README.md` |
 | Final design document | Done | this file |
 | Sequence diagram (bonus) | Done | `sequence-diagram.puml` |
-| Branch `main`, `develop` | Done (local) | `git branch` |
-| Personal branches for both members | **Pending** | Placeholder branches must be renamed to the real members after names are supplied |
-| Feature branch from personal branch | **Partially done** | `feature/solid-refactoring` exists from `develop`; must be re-parented/renamed per member |
-| Pull Requests and cross-review | **Not performed** | No GitHub remote or second reviewer was available; must be done on the remote |
-| Merge `develop` into `main` after verification | Done locally | merge commit on `main` |
+| Branch `main`, `develop` | Done | both tracked on `origin` |
+| Personal branch | **Pending** | `member-1` to be created; a second member requires user/team data |
+| Feature branch from personal branch | **Pending** | Create from `member-1` for the documentation/test round |
+| Pull Requests and cross-review | **Not performed** | Requires explicit push permission; cross-review requires a second member |
+| Merge `develop` into `main` after verification | Pending | Final merge after the PR round |
+| Final PDF | Pending | Generate after final content/team data |
 
 > The Git items marked pending are not fabricated. The local repository contains the real commits
 > created during this work; GitHub PRs, reviewer approvals and personal identities require the
@@ -451,16 +498,55 @@ java -jar plantuml.jar -tpng docs/diagrams/*.puml
 java -jar plantuml.jar -tsvg docs/diagrams/*.puml
 ```
 
-The class diagram is intentionally wide. For PDF export, place it on an A3 landscape page at
-100% scale, or use the SVG version so the reader can zoom without loss.
+The class diagrams are intentionally wide. The SVG versions are the best choice for on-screen
+review; the submission PDF includes the overview class diagrams and all four complete member views
+in Appendix A, with page breaks chosen so the reader can zoom.
 
 ### 14.2 Document export
 
-Any Markdown-to-PDF tool can render this document (Pandoc + a PDF engine, VS Code Markdown PDF, or
-a browser print). Keep the `docs/` directory intact so the relative image paths resolve.
-
-Suggested Pandoc command:
+The submitted PDF was generated from this Markdown file with Pandoc + headless Chrome:
 
 ```bash
-pandoc docs/design-document.md -o design-document.pdf --toc --pdf-engine=xelatex
+pandoc docs/design-document.md -f gfm -t html5 -s --toc \
+  --metadata title="Online Shop - Final Design Document" \
+  -c print.css -o docs/design-document.html
+
+chrome --headless=new --disable-gpu --no-pdf-header-footer \
+  --print-to-pdf="docs/design-document.pdf" \
+  "file:///<absolute-path>/docs/design-document.html"
 ```
+
+`docs/print.css` defines the A4 page, table and image rules. The repository also contains the
+editable Markdown and PlantUML sources, so the PDF can be regenerated after any change.
+
+---
+
+## Appendix A — Complete member class diagrams
+
+These views are generated from the compiled bytecode and include constructors, fields, accessors,
+`equals`/`hashCode`, enum constants and private helpers. The editable `.puml` and scalable `.svg`
+versions are in `docs/diagrams/`; the PDF reproduces the PNG versions for a self-contained report.
+
+### A.1 Domain model — complete members
+
+![Complete domain class diagram](diagrams/class-diagram-domain-full.png)
+
+*Source: `docs/diagrams/class-diagram-domain-full.puml`.*
+
+### A.2 Application services — complete members
+
+![Complete application-services class diagram](diagrams/class-diagram-services-full.png)
+
+*Source: `docs/diagrams/class-diagram-services-full.puml`.*
+
+### A.3 Repositories and security — complete members
+
+![Complete repository and security class diagram](diagrams/class-diagram-infrastructure-full.png)
+
+*Source: `docs/diagrams/class-diagram-infrastructure-full.puml`.*
+
+### A.4 Presentation and composition — complete members
+
+![Complete presentation class diagram](diagrams/class-diagram-presentation-full.png)
+
+*Source: `docs/diagrams/class-diagram-presentation-full.puml`.*

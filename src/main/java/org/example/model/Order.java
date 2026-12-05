@@ -15,6 +15,12 @@ public class Order {
     private final LocalDateTime createdAt;
 
     public Order(String id, String userId, List<OrderItem> items, Address shippingAddress) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Order ID cannot be empty.");
+        }
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("Order owner ID cannot be empty.");
+        }
         if (items == null || items.isEmpty()) {
             throw new IllegalArgumentException("Order must contain at least one item.");
         }
@@ -33,6 +39,9 @@ public class Order {
     public void markAsPaid() {
         if (this.status == OrderStatus.PAID) {
             throw new IllegalStateException("This order has already been paid.");
+        }
+        if (this.status == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("A cancelled order cannot be paid.");
         }
         this.status = OrderStatus.PAID;
     }

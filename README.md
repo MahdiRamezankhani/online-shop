@@ -100,11 +100,18 @@ online-shop/
 ├── README.md
 ├── docs/
 │   ├── design-document.md              # final report (PDF-ready)
+│   ├── design-document.pdf             # generated submission PDF
 │   ├── solid-refactoring-report.md     # detailed SOLID review
 │   ├── git-workflow.md                 # branch/PR/commit policy
+│   ├── requirements-checklist.md       # PDF/domain-model gap analysis
+│   ├── domain-model/
+│   │   ├── domain-model.md             # entities, value objects, attributes, methods, rules
+│   │   └── traceability.md             # activities/user stories → methods
 │   └── diagrams/
-│       ├── class-diagram.puml          # domain + application layers
+│       ├── class-diagram.puml          # readable domain + application overview
 │       ├── class-diagram-presentation.puml
+│       ├── class-diagram-full.puml     # complete member view (all methods/accessors)
+│       ├── class-diagram-presentation-full.puml
 │       ├── object-diagram.puml
 │       ├── activity-diagram.puml
 │       ├── component-diagram.puml
@@ -120,7 +127,10 @@ online-shop/
 │   ├── security/                       # PasswordHasher, CurrentUserProvider
 │   └── service/                        # application services and ports
 └── src/test/java/org/example/
-    └── OnlineShopTest.java             # 6 automated tests
+    ├── OnlineShopTest.java             # end-to-end regression tests
+    ├── model/DomainModelTest.java      # entity/value-object invariants
+    ├── service/ServiceBusinessRulesTest.java
+    └── cli/CliWorkflowTest.java        # scripted console workflows
 ```
 
 ## 7. Build, test and run
@@ -152,10 +162,16 @@ deployment. There is no configuration file or database.
 
 ### Test evidence
 
-`mvn clean test` runs 6 tests covering registration/profile, catalog search/filter/sort, the full
-cart → checkout → failed payment → successful payment → review flow, order-history preservation
-after deactivation, password hashing, and gateway substitutability. See
-`src/test/java/org/example/OnlineShopTest.java`.
+`mvn clean test` runs the regression suite plus the new domain, service-rule and CLI workflow
+tests. The suite covers registration/login/profile, catalog search/filter/sort, cart and checkout,
+failed and successful payments, stock deduction, verified reviews, order-history preservation,
+password hashing, gateway substitution, entity/value-object invariants, authorization guards,
+invalid inputs, and scripted console journeys.
+
+- `src/test/java/org/example/OnlineShopTest.java` — end-to-end regression tests
+- `src/test/java/org/example/model/DomainModelTest.java` — entity/value-object invariants
+- `src/test/java/org/example/service/ServiceBusinessRulesTest.java` — service and business rules
+- `src/test/java/org/example/cli/CliWorkflowTest.java` — scripted CLI workflows
 
 ## 8. UML model
 
@@ -165,14 +181,25 @@ All sources are editable PlantUML. Rendered PNG and SVG exports live next to the
 | :--- | :--- | :--- |
 | Class (domain + application) | [`class-diagram.puml`](docs/diagrams/class-diagram.puml) | [`PNG`](docs/diagrams/class-diagram.png) · [`SVG`](docs/diagrams/class-diagram.svg) |
 | Class (presentation) | [`class-diagram-presentation.puml`](docs/diagrams/class-diagram-presentation.puml) | [`PNG`](docs/diagrams/class-diagram-presentation.png) · [`SVG`](docs/diagrams/class-diagram-presentation.svg) |
+| Class, complete members (domain) | [`class-diagram-domain-full.puml`](docs/diagrams/class-diagram-domain-full.puml) | [`PNG`](docs/diagrams/class-diagram-domain-full.png) · [`SVG`](docs/diagrams/class-diagram-domain-full.svg) |
+| Class, complete members (application services) | [`class-diagram-services-full.puml`](docs/diagrams/class-diagram-services-full.puml) | [`PNG`](docs/diagrams/class-diagram-services-full.png) · [`SVG`](docs/diagrams/class-diagram-services-full.svg) |
+| Class, complete members (repositories and security) | [`class-diagram-infrastructure-full.puml`](docs/diagrams/class-diagram-infrastructure-full.puml) | [`PNG`](docs/diagrams/class-diagram-infrastructure-full.png) · [`SVG`](docs/diagrams/class-diagram-infrastructure-full.svg) |
+| Class, complete members (presentation) | [`class-diagram-presentation-full.puml`](docs/diagrams/class-diagram-presentation-full.puml) | [`PNG`](docs/diagrams/class-diagram-presentation-full.png) · [`SVG`](docs/diagrams/class-diagram-presentation-full.svg) |
 | Object | [`object-diagram.puml`](docs/diagrams/object-diagram.puml) | [`PNG`](docs/diagrams/object-diagram.png) · [`SVG`](docs/diagrams/object-diagram.svg) |
 | Activity | [`activity-diagram.puml`](docs/diagrams/activity-diagram.puml) | [`PNG`](docs/diagrams/activity-diagram.png) · [`SVG`](docs/diagrams/activity-diagram.svg) |
 | Component | [`component-diagram.puml`](docs/diagrams/component-diagram.puml) | [`PNG`](docs/diagrams/component-diagram.png) · [`SVG`](docs/diagrams/component-diagram.svg) |
 | Deployment | [`deployment-diagram.puml`](docs/diagrams/deployment-diagram.puml) | [`PNG`](docs/diagrams/deployment-diagram.png) · [`SVG`](docs/diagrams/deployment-diagram.svg) |
 | Sequence (bonus) | [`sequence-diagram.puml`](docs/diagrams/sequence-diagram.puml) | [`PNG`](docs/diagrams/sequence-diagram.png) · [`SVG`](docs/diagrams/sequence-diagram.svg) |
 
-The class model is split into two views so both remain readable: the domain/application view and
-the presentation view. Together they cover every production class and interface.
+The overview diagrams emphasize structure and business methods. The four *complete member* views are
+generated from the compiled bytecode and include every constructor, field, accessor and method;
+they satisfy the “attributes and methods must not be omitted” requirement without making the
+overview diagrams unreadable. Together the six class views cover every production class,
+interface, enumeration and record.
+
+Domain-level detail (responsibilities, attributes, methods, parameters, return types and business
+rules) is in [`docs/domain-model/domain-model.md`](docs/domain-model/domain-model.md); story and
+activity traceability is in [`docs/domain-model/traceability.md`](docs/domain-model/traceability.md).
 
 Regenerate exports with:
 
@@ -204,27 +231,29 @@ The full analysis (violation, affected classes, rationale, refactoring, result) 
 - Commit messages use `<type>: <summary>` with the allowed types `init`, `feat`, `fix`, `style`,
   `refactor`, `docs`, `chore`; summaries are imperative and at most 72 characters.
 
-> **Repository status:** this workspace is a local repository. GitHub Pull Requests and the
-> cross-review by the second team member must be performed on the remote after the branches are
-> pushed; no review or PR is claimed here.
+> **Repository status:** the GitHub remote is
+> [`MahdiRamezankhani/online-shop`](https://github.com/MahdiRamezankhani/online-shop). The personal
+> branch, feature branch, Pull Requests and the final `main` merge are recorded on the remote as
+> part of the final delivery. The project owner is the sole member of this submission, so a second
+> reviewer is not claimed.
 
 ## 11. Team
 
 | Role | Name | Student ID | GitHub |
 | :--- | :--- | :--- | :--- |
-| Software architect / developer | _[Team Member 1]_ | _[Student ID]_ | _[@username]_ |
-| Reviewer / developer | _[Team Member 2]_ | _[Student ID]_ | _[@username]_ |
-
-Replace the placeholders with the actual team information before submission.
+| Software architect / developer | Mahdi Ramezankhani | _[Student ID]_ | [@MahdiRamezankhani](https://github.com/MahdiRamezankhani) |
+| Reviewer / developer | — (solo submission) | — | — |
 
 ## 12. Known limitations
 
 - In-memory repositories: no durability, transactions or concurrent access control.
 - SHA-256 without salt is retained from Phase 1 for behavioural compatibility; production code
   should use BCrypt/Argon2.
-- Stock deduction iterates order items without a transaction; a mid-loop failure can leave a
-  partially updated inventory (pre-existing limitation, documented rather than silently changed).
+- All order items are pre-validated before stock deduction, but a concurrent modification between
+  validation and deduction is not handled in this single-threaded console application.
 - The payment gateway is a deterministic simulator, not a real provider integration.
+- `OrderStatus.CANCELLED` is modelled and filterable, but no cancellation use case is exposed.
+- Password recovery has no out-of-band verification step (Phase 1 compatibility).
 
 ## 13. License
 
