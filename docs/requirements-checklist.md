@@ -36,18 +36,18 @@ Status legend: **Done**, **Partial**, **Pending**, **N/A**.
 | R-06 | All diagrams consistent with code and each other | **Done** | Cross-checked against source during this audit | — |
 | R-07 | Review and refactor according to SOLID | **Done** | `docs/solid-refactoring-report.md`; architecture review in this audit | — |
 | R-08 | Git repository with initial `init` commit containing Phase 1 code | **Done** | First commit `init: import phase 1 online shop project` | — |
-| R-09 | `README.md` with introduction, team, structure, run instructions | **Partial** | Structure/run complete; team placeholders remain | High |
+| R-09 | `README.md` with introduction, team, structure, run instructions | **Done** | Structure, run/test instructions and team name/GitHub present; student ID placeholder remains | — |
 | R-10 | `.gitignore` appropriate to the project | **Done** | Ignores `target/`, IDE files, OS files, logs | — |
 | R-11 | `main` and `develop` branches | **Done** | Both branches exist and track `origin` | — |
-| R-12 | Personal branch for each member | **Pending** | Create `member-1` (Mahdi Ramezankhani); second member requires user decision | High |
-| R-13 | Feature branch created from the personal branch | **Pending** | Current feature branch was created from `develop`; create a new feature branch from `member-1` for this round | High |
-| R-14 | Pull Requests and cross-review visible on GitHub | **Pending** | Requires explicit push permission and, for cross-review, a second member | High |
+| R-12 | Personal branch for each member | **Done** | `member-1` pushed; solo submission, no second member |
+| R-13 | Feature branch created from the personal branch | **Done** | `feature/domain-model-and-qa`, merged via PR #1 |
+| R-14 | Pull Requests and cross-review visible on GitHub | **Done (solo)** | PR #1 feature → member-1, PR #2 member-1 → develop, PR #3 develop → main; cross-review N/A for a solo team |
 | R-15 | Commit policy (`<type>: <summary>`, imperative, ≤72 chars, small commits) | **Done** | History follows the policy; new commits will too | — |
 | R-16 | Bonus sequence diagram | **Done** | `docs/diagrams/sequence-diagram.puml` | — |
-| R-17 | Final design PDF with system intro, all diagrams, SOLID summary | **Pending** | Generate `docs/design-document.pdf` from the Markdown + rendered diagrams | High |
-| R-18 | GitHub repository contains code, diagram sources, docs, README, branches, meaningful history/PRs | **Partial** | Code/docs/branches present; PRs pending | High |
-| R-19 | First page of the document lists both members, student IDs, repo link, task division | **Pending** | Needs user/team data; cannot be invented | High |
-| R-20 | Final version on `main` before deadline | **Partial** | `main` currently equals the feature branch; final merge after this round | High |
+| R-17 | Final design PDF with system intro, all diagrams, SOLID summary | **Done** | `docs/design-document.pdf` (17 pages, A4) with overview and complete-member Appendix A | — |
+| R-18 | GitHub repository contains code, diagram sources, docs, README, branches, meaningful history/PRs | **Done** | Code/docs/branches present; PR #1–#3 merged |
+| R-19 | First page of the document lists both members, student IDs, repo link, task division | **Partial** | Name, GitHub, repo link and solo task division present; student ID must be filled by the owner | High |
+| R-20 | Final version on `main` before deadline | **Done** | PR #3 merged `develop` into `main`; `main` is the final verified branch | — |
 
 ---
 
@@ -99,7 +99,7 @@ Status legend: **Done**, **Partial**, **Pending**, **N/A**.
 | 1 | `docs/git-workflow.md` was linked from README but absent | Created `docs/git-workflow.md` |
 | 2 | README links `class-diagram-presentation.svg`; file absent | Export the missing SVG and verify all links |
 | 3 | Class diagrams omit accessors while the brief says all methods | Added four complete member views generated from compiled bytecode; overview diagrams remain readable |
-| 4 | Design document has team placeholders and “pending” Git claims | Update after user supplies team data and Git workflow is executed |
+| 4 | Design document had team placeholders and “pending” Git claims | Updated with the real solo member, PR #1–#3 status and final `main`; student ID remains for the owner |
 | 5 | No final PDF | Generate from Markdown with all diagrams |
 | 6 | `PaymentService` deducted stock item-by-item before validation; a mid-loop failure could leave partial stock changes (also documented in the old design doc) | Pre-validate all order items before any deduction; added regression test |
 | 7 | Several domain constructors accepted null/blank ids and produced `NullPointerException` instead of a domain error | Added explicit validation in `Product`, `Cart`, `Order`, `Payment`, `Review`, `OrderItem` |
@@ -120,10 +120,10 @@ Status legend: **Done**, **Partial**, **Pending**, **N/A**.
 | Relationships and multiplicities documented | ✅ `domain-model.md` §7 |
 | Methods and attributes fully specified | ✅ `domain-model.md` §4–6; UML diagrams regenerated |
 | In-memory storage implemented | ✅ six repositories, no database |
-| Maven build succeeds | ⏳ pending execution |
-| All tests pass | ⏳ pending execution |
-| CLI starts and runs | ⏳ pending execution |
-| Part 1 functionality preserved | ⏳ pending regression run |
-| Documentation complete | ✅ README, domain model, traceability, SOLID report, design document, Git workflow |
-| Final PDF generated | ⏳ pending execution |
-| Git branch/PR workflow | ⏳ pending user permission and team data |
+| Maven build succeeds | ✅ `mvn clean test` / `mvn package` BUILD SUCCESS |
+| All tests pass | ✅ 36/36, 0 failures/errors |
+| CLI starts and runs | ✅ packaged JAR seeded data, listed products, exited on `0` |
+| Part 1 functionality preserved | ✅ original `OnlineShopTest` 6/6 |
+| Documentation complete | ✅ README, domain model, traceability, SOLID report, design document, requirements checklist, Git workflow |
+| Final PDF generated | ✅ `docs/design-document.pdf` (17 pages) |
+| Git branch/PR workflow | ✅ `member-1` + feature + PR #1–#3; final on `main` |
