@@ -6,7 +6,7 @@
 **Version:** 2.0 (Phase 2)
 **Date:** December 2026
 **Team:** Mahdi Ramezankhani (sole member) · GitHub: [@MahdiRamezankhani](https://github.com/MahdiRamezankhani)
-**Student ID:** _[to be completed]_
+**Student ID:** 40113414
 **Repository:** <https://github.com/MahdiRamezankhani/online-shop>
 
 ---
@@ -46,11 +46,11 @@ starts with deterministic seed data and loses all state when it exits.
 
 ### 1.1 Team and task division
 
-This is a solo submission by **Mahdi Ramezankhani** ([@MahdiRamezankhani](https://github.com/MahdiRamezankhani)).
+This is a solo submission by **Mahdi Ramezankhani** (student ID **40113414**,
+[@MahdiRamezankhani](https://github.com/MahdiRamezankhani)).
 The student performed all roles: domain modeling, architecture, refactoring, implementation,
-testing, UML modeling, documentation and Git workflow. No second reviewer is claimed. The student
-ID is to be completed on the cover before upload; the repository link is
-<https://github.com/MahdiRamezankhani/online-shop>.
+testing, UML modeling, documentation and Git workflow. No second reviewer is claimed. The
+repository link is <https://github.com/MahdiRamezankhani/online-shop>.
 
 The domain-level specification is in [`domain-model/domain-model.md`](domain-model/domain-model.md)
 and the story/activity traceability in [`domain-model/traceability.md`](domain-model/traceability.md).
@@ -484,8 +484,7 @@ cleanly on `0` (scripted smoke run).
 | Final PDF | Done | `docs/design-document.pdf` (17 pages, includes complete-member Appendix A) |
 
 > All Git items above were executed on the remote repository. The sole member is
-> Mahdi Ramezankhani; no second reviewer or cross-team approval is claimed. The student ID remains
-> to be completed on the cover before upload.
+> Mahdi Ramezankhani (student ID 40113414); no second reviewer or cross-team approval is claimed.
 
 ---
 

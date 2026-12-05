@@ -36,7 +36,7 @@ Status legend: **Done**, **Partial**, **Pending**, **N/A**.
 | R-06 | All diagrams consistent with code and each other | **Done** | Cross-checked against source during this audit | — |
 | R-07 | Review and refactor according to SOLID | **Done** | `docs/solid-refactoring-report.md`; architecture review in this audit | — |
 | R-08 | Git repository with initial `init` commit containing Phase 1 code | **Done** | First commit `init: import phase 1 online shop project` | — |
-| R-09 | `README.md` with introduction, team, structure, run instructions | **Done** | Structure, run/test instructions and team name/GitHub present; student ID placeholder remains | — |
+| R-09 | `README.md` with introduction, team, structure, run instructions | **Done** | Structure, run/test instructions, name, student ID and GitHub present | — |
 | R-10 | `.gitignore` appropriate to the project | **Done** | Ignores `target/`, IDE files, OS files, logs | — |
 | R-11 | `main` and `develop` branches | **Done** | Both branches exist and track `origin` | — |
 | R-12 | Personal branch for each member | **Done** | `member-1` pushed; solo submission, no second member |
@@ -46,7 +46,7 @@ Status legend: **Done**, **Partial**, **Pending**, **N/A**.
 | R-16 | Bonus sequence diagram | **Done** | `docs/diagrams/sequence-diagram.puml` | — |
 | R-17 | Final design PDF with system intro, all diagrams, SOLID summary | **Done** | `docs/design-document.pdf` (17 pages, A4) with overview and complete-member Appendix A | — |
 | R-18 | GitHub repository contains code, diagram sources, docs, README, branches, meaningful history/PRs | **Done** | Code/docs/branches present; PR #1–#3 merged |
-| R-19 | First page of the document lists both members, student IDs, repo link, task division | **Partial** | Name, GitHub, repo link and solo task division present; student ID must be filled by the owner | High |
+| R-19 | First page of the document lists both members, student IDs, repo link, task division | **Done (solo)** | Name, student ID 40113414, GitHub, repo link and solo task division present; no second member exists | — |
 | R-20 | Final version on `main` before deadline | **Done** | PR #3 merged `develop` into `main`; `main` is the final verified branch | — |
 
 ---
@@ -99,7 +99,7 @@ Status legend: **Done**, **Partial**, **Pending**, **N/A**.
 | 1 | `docs/git-workflow.md` was linked from README but absent | Created `docs/git-workflow.md` |
 | 2 | README links `class-diagram-presentation.svg`; file absent | Export the missing SVG and verify all links |
 | 3 | Class diagrams omit accessors while the brief says all methods | Added four complete member views generated from compiled bytecode; overview diagrams remain readable |
-| 4 | Design document had team placeholders and “pending” Git claims | Updated with the real solo member, PR #1–#3 status and final `main`; student ID remains for the owner |
+| 4 | Design document had team placeholders and “pending” Git claims | Updated with the real solo member (student ID 40113414), PR history and final `main` |
 | 5 | No final PDF | Generate from Markdown with all diagrams |
 | 6 | `PaymentService` deducted stock item-by-item before validation; a mid-loop failure could leave partial stock changes (also documented in the old design doc) | Pre-validate all order items before any deduction; added regression test |
 | 7 | Several domain constructors accepted null/blank ids and produced `NullPointerException` instead of a domain error | Added explicit validation in `Product`, `Cart`, `Order`, `Payment`, `Review`, `OrderItem` |
@@ -111,7 +111,7 @@ Status legend: **Done**, **Partial**, **Pending**, **N/A**.
 
 ---
 
-## 6. Final compliance checklist (to be completed after verification)
+## 6. Final compliance checklist
 
 | Check | Result |
 | :--- | :--- |
