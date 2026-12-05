@@ -1,0 +1,129 @@
+﻿@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam objectFontSize 12
+skinparam objectAttributeFontSize 10
+skinparam shadowing false
+skinparam object {
+  BackgroundColor #FDFDFD
+  BorderColor #4A5568
+}
+hide empty members
+title Online Shop - UML Object Diagram (checkout scenario snapshot)
+
+object "sara : User" as sara {
+  id = "USR-4B2D7E"
+  fullName = "Sara Ahmadi"
+  email = "sara.ahmadi@example.com"
+  phone = "09121234567"
+  role = CUSTOMER
+  active = true
+  createdAt = 2026-11-28T10:15
+}
+
+object "home : Address" as home {
+  id = "ADR-6C2A1"
+  title = "Home"
+  recipientName = "Sara Ahmadi"
+  city = "Tehran"
+  country = "Iran"
+  streetAddress = "Valiasr St, No. 120"
+  postalCode = "1599911111"
+  defaultAddress = true
+}
+
+object "cart : Cart" as cart {
+  userId = "USR-4B2D7E"
+}
+
+object "line1 : CartItem" as line1 {
+  quantity = 1
+}
+
+object "asus : Product" as asus {
+  id = "PRD-98F8A"
+  name = "ASUS VivoBook 15 Laptop"
+  brand = "ASUS"
+  price = 850.00
+  stockQuantity = 10
+  active = true
+  salesCount = 0
+}
+
+object "electronics : Category" as electronics {
+  id = "CAT-7A1C3"
+  name = "Electronics & Laptops"
+  active = true
+}
+
+object "order : Order" as order {
+  id = "ORD-81F2C4"
+  userId = "USR-4B2D7E"
+  totalAmount = 45.00
+  status = PAID
+  createdAt = 2026-11-30T18:42
+}
+
+object "item1 : OrderItem" as item1 {
+  productId = "PRD-33B71"
+  productName = "Clean Code"
+  unitPrice = 45.00
+  quantity = 1
+}
+
+object "cleanCode : Product" as cleanCode {
+  id = "PRD-33B71"
+  name = "Clean Code"
+  brand = "Prentice Hall"
+  price = 45.00
+  stockQuantity = 24
+  active = true
+  salesCount = 1
+}
+
+object "books : Category" as books {
+  id = "CAT-2D9E4"
+  name = "Software Engineering Books"
+  active = true
+}
+
+object "payment : Payment" as payment {
+  id = "PAY-5D9E21"
+  orderId = "ORD-81F2C4"
+  amount = 45.00
+  status = SUCCESS
+  gatewayReference = "REF-7A2F91C4"
+  timestamp = 2026-11-30T18:43
+}
+
+object "review : Review" as review {
+  id = "REV-3A7B1"
+  productId = "PRD-33B71"
+  userId = "USR-4B2D7E"
+  authorDisplayName = "Sara Ahmadi"
+  comment = "Essential reading for clean OO design."
+  rating = 5
+  valid = true
+}
+
+sara --> home : addresses [1..*]
+sara --> cart : owns [1]
+cart *-- line1 : items
+line1 --> asus : product
+asus --> electronics : category
+sara --> order : places
+order *-- item1 : items
+order --> home : ships to
+order --> payment : settled by
+item1 ..> cleanCode : productId snapshot
+cleanCode --> books : category
+review --> cleanCode : reviews
+review ..> sara : authorId
+
+note bottom of order
+  The order item stores the product name and unit price captured at
+  checkout; it remains valid if the product is later edited or deactivated.
+end note
+
+@enduml

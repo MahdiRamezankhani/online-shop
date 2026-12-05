@@ -1,0 +1,85 @@
+﻿@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #FDFDFD
+  BorderColor #4A5568
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #4A5568
+}
+skinparam swimlane {
+  BorderColor #4A5568
+  TitleBackgroundColor #EDF2F7
+}
+title Online Shop - Activity Diagram: cart checkout, payment and verified review
+
+|Customer|
+start
+:Browse active products;
+:Add product to shopping cart;
+
+|Shop System|
+:Validate product is active and quantity <= stock;
+if (Cart valid for checkout?) then (no)
+  :Display validation error;
+  stop
+else (yes)
+endif
+
+|Customer|
+:Open checkout;
+|Shop System|
+:Calculate final amount from cart;
+:List customer's shipping addresses;
+|Customer|
+:Select shipping address;
+|Shop System|
+:Create Order with OrderItem snapshots;
+:Clear cart;
+|Customer|
+:Submit payment;
+
+|Shop System|
+:Create Payment (PENDING);
+|Payment Gateway|
+:Authorize order amount;
+
+|Shop System|
+if (Gateway approved?) then (no)
+  :Mark payment FAILED;
+  :Keep order PENDING_PAYMENT;
+  note right
+    A retry starts a new payment attempt;
+    the failed Payment record is retained.
+  end note
+  stop
+else (yes)
+  if (Confirmed amount = order total?) then (no)
+    :Mark payment FAILED;
+    :Raise amount mismatch error;
+    stop
+  else (yes)
+    |Inventory|
+    :Decrease stock for each order item;
+    :Increase product sales count;
+    |Shop System|
+    :Mark payment SUCCESS with gateway reference;
+    :Mark order PAID;
+    |Customer|
+    :Submit review and rating;
+    |Shop System|
+    :Verify customer has a PAID order containing product;
+    if (Verified purchase?) then (no)
+      :Reject review;
+      stop
+    else (yes)
+      :Attach Review to Product;
+      :Recalculate average rating;
+      stop
+    endif
+  endif
+endif
+
+@enduml

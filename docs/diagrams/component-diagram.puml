@@ -1,0 +1,67 @@
+﻿@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam component {
+  BackgroundColor #FDFDFD
+  BorderColor #4A5568
+}
+skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 45
+title Online Shop - UML Component Diagram
+
+package "Presentation" {
+  [Console Application\nConsoleApp + menus\nrequires: ProductCatalog, ProductManagement,\nInventoryService, OrderQueryService, PaymentService] as CLI
+}
+
+package "Application Services" as App {
+  [Account & Profile\nAuthService, UserService\nprovides: CurrentUserProvider] as Account
+  [Product Catalog\nProductCatalogService\nprovides: ProductCatalog] as Catalog
+  [Product Administration\nProductManagementService\nprovides: ProductManagement] as Admin
+  [Inventory\nProductInventoryService\nprovides: InventoryService] as Inventory
+  [Cart & Checkout\nCartService, CheckoutService] as Checkout
+  [Order Queries\nOrderQueryService\nprovides: OrderQueryService] as Orders
+  [Payment\nPaymentService] as Payment
+  [Reviews\nReviewService] as Reviews
+}
+
+package "Domain" {
+  [Domain Model\nUser, Product, Cart, Order, Payment,\nReview, specifications, enums] as DomainModel
+}
+
+package "Infrastructure" {
+  [In-Memory Repositories\nprovides: UserRepository, CategoryRepository,\nProductRepository, OrderRepository,\nPaymentRepository, CartRepository] as Repos
+  [SHA-256 Hasher\nprovides: PasswordHasher] as Hasher
+  [Simulated Payment Gateway\nprovides: PaymentGateway] as Gateway
+}
+
+' ---------- Presentation requirements ----------
+CLI --> Catalog : ProductCatalog
+CLI --> Admin : ProductManagement
+CLI --> Inventory : InventoryService
+CLI --> Orders : OrderQueryService
+CLI --> Payment : payment use cases
+
+' ---------- Application service collaborations ----------
+Checkout --> Catalog : ProductCatalog
+Reviews --> Catalog : ProductCatalog
+Payment --> Inventory : InventoryService
+Payment --> Orders : OrderQueryService
+Reviews --> Orders : OrderQueryService
+Account --> Hasher : PasswordHasher
+Payment --> Gateway : PaymentGateway
+
+' ---------- Persistence and domain ports ----------
+App ..> Repos : repository ports
+App ..> DomainModel : domain types
+
+note right of Repos
+  Repository interfaces isolate the application services from the
+  in-memory implementation. No external database or server exists.
+end note
+
+@enduml

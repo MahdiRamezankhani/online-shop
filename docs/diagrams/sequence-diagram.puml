@@ -1,0 +1,63 @@
+﻿@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam sequence {
+  ArrowColor #4A5568
+  LifeLineBorderColor #4A5568
+  ParticipantBorderColor #4A5568
+  ParticipantBackgroundColor #FDFDFD
+}
+title Online Shop - Sequence Diagram: successful payment for a placed order
+
+actor "Customer" as Customer
+participant "CheckoutMenu" as UI
+participant "PaymentService" as PaymentService
+participant "OrderQueryService" as OrderQuery
+participant "OrderRepository" as OrderRepo
+participant "PaymentRepository" as PaymentRepo
+participant "PaymentGateway" as Gateway
+participant "InventoryService" as Inventory
+participant "Order" as Order
+participant "Payment" as Payment
+
+Customer -> UI : Pay for order (orderId, outcome = success)
+UI -> OrderQuery : getMyOrderDetails(orderId)
+OrderQuery -> OrderRepo : findById(orderId)
+OrderRepo --> OrderQuery : order
+OrderQuery --> UI : order
+
+UI -> PaymentService : processOrderPayment(orderId, gateway)
+PaymentService -> PaymentService : requireLoggedInUser()
+PaymentService -> OrderQuery : getMyOrderDetails(orderId)
+OrderQuery --> PaymentService : order
+PaymentService -> Payment : new Payment(id, orderId, totalAmount)
+PaymentService -> PaymentRepo : save(payment)
+
+PaymentService -> Gateway : authorize(orderId, totalAmount)
+Gateway --> PaymentService : PaymentAuthorization(approved, confirmedAmount, reference)
+
+alt gateway declined
+  PaymentService -> Payment : markFailed(reason)
+  PaymentService --> UI : payment(FAILED)
+  UI --> Customer : "Order remains PENDING_PAYMENT"
+else gateway approved and amount matches
+  loop for each OrderItem
+    PaymentService -> Inventory : decreaseStockForPurchase(productId, quantity)
+    Inventory -> Inventory : product.decreaseStockForPurchase(quantity)
+  end
+  PaymentService -> Payment : markSuccess(reference)
+  PaymentService -> Order : markAsPaid()
+  PaymentService --> UI : payment(SUCCESS)
+  UI --> Customer : "Payment Successful! Gateway Reference: ..."
+end
+
+note over Order, Payment
+  Order.totalAmount is immutable and was computed from the OrderItem
+  snapshots at checkout. A declined payment does not change stock or
+  order status; a retry creates a separate Payment record.
+end note
+
+@enduml

@@ -1,0 +1,49 @@
+﻿@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam node {
+  BackgroundColor #FDFDFD
+  BorderColor #4A5568
+}
+skinparam artifact {
+  BackgroundColor #EDF2F7
+  BorderColor #4A5568
+}
+title Online Shop - UML Deployment Diagram
+
+actor "Customer / Administrator" as user
+
+node "User Workstation" <<device>> {
+  node "Java SE 17 Runtime" <<execution environment>> as jvm {
+    artifact "online-shop-1.0-SNAPSHOT.jar" as jar {
+      component "Console Application\n(org.example.cli)" as cli
+      component "Application Services\n(org.example.service)" as services
+      component "Domain Model\n(org.example.model)" as domain
+      component "In-Memory Repositories\n(org.example.repository)" as repos
+      component "SHA-256 Hasher\n(org.example.security)" as security
+      component "Simulated Payment Gateway\n(org.example.service)" as gateway
+    }
+  }
+}
+
+user -- cli : "stdin / stdout\n(interactive console)"
+cli ..> services : "in-process calls"
+services ..> domain : "in-process calls"
+services ..> repos : "repository interfaces"
+services ..> security : "PasswordHasher"
+services ..> gateway : "PaymentGateway"
+
+note right of repos
+  All state lives in JVM heap and is lost when the process exits.
+  There is no application server, database, message broker
+  or external payment provider in this deployment.
+end note
+
+note bottom of jar
+  Build artifact: Maven package, Java 17 bytecode.
+  Entry point: org.example.Main
+end note
+
+@enduml

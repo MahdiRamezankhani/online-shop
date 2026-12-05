@@ -1,0 +1,480 @@
+﻿@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam classFontSize 12
+skinparam classAttributeFontSize 10
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 18
+skinparam ranksep 30
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #4A5568
+  ArrowColor #4A5568
+}
+hide circle
+hide empty members
+title Online Shop - UML Class Diagram (domain and application layers)
+
+legend right
+  Accessor methods (getX/isX/values) and constructors are omitted for readability.
+  Every field and every business method is shown. Visibility: - private, + public.
+end legend
+
+package "org.example.model" {
+  class User {
+    - id : String
+    - fullName : String
+    - email : String
+    - phone : String
+    - passwordHash : String
+    - role : UserRole
+    - active : boolean
+    - createdAt : LocalDateTime
+    - addresses : List<Address>
+    + verifyPassword(String) : boolean
+    + updatePasswordHash(String) : void
+    + updateProfile(String, String, String) : void
+    + addAddress(Address) : void
+    + updateAddress(String, Address) : void
+    + removeAddress(String) : void
+    + findAddressById(String) : Optional<Address>
+    + activate() : void
+    + deactivate() : void
+  }
+
+  class Address <<final>> {
+    - id : String
+    - title : String
+    - recipientName : String
+    - phoneNumber : String
+    - country : String
+    - city : String
+    - streetAddress : String
+    - postalCode : String
+    - defaultAddress : boolean
+    + withDefault(boolean) : Address
+    + formatAddress() : String
+  }
+
+  class Category {
+    - id : String
+    - name : String
+    - description : String
+    - active : boolean
+    + updateDetails(String, String) : void
+    + activate() : void
+    + deactivate() : void
+  }
+
+  class Product {
+    - id : String
+    - name : String
+    - brand : String
+    - description : String
+    - price : double
+    - stockQuantity : int
+    - category : Category
+    - imageUrls : List<String>
+    - reviews : List<Review>
+    - active : boolean
+    - salesCount : int
+    - createdAt : LocalDateTime
+    + updateDetails(String, String, String, double, int, Category) : void
+    + adjustStock(int) : void
+    + decreaseStockForPurchase(int) : void
+    + isAvailableForPurchase(int) : boolean
+    + activate() : void
+    + deactivate() : void
+    + addReview(Review) : void
+    + getAverageRating() : double
+  }
+
+  class Cart {
+    - userId : String
+    - items : Map<String, CartItem>
+    + addItem(Product, int) : void
+    + updateQuantity(String, int) : void
+    + removeItem(String) : void
+    + clear() : void
+    + calculateTotalAmount() : double
+    + getTotalItemCount() : int
+    + isEmpty() : boolean
+  }
+
+  class CartItem <<final>> {
+    - product : Product
+    - quantity : int
+    + getSubtotal() : double
+  }
+
+  class Order {
+    - id : String
+    - userId : String
+    - items : List<OrderItem>
+    - shippingAddress : Address
+    - totalAmount : double
+    - status : OrderStatus
+    - createdAt : LocalDateTime
+    + markAsPaid() : void
+    + isPayable() : boolean
+  }
+
+  class OrderItem <<final>> {
+    - productId : String
+    - productName : String
+    - unitPrice : double
+    - quantity : int
+    + getSubtotal() : double
+  }
+
+  class Payment {
+    - id : String
+    - orderId : String
+    - amount : double
+    - status : PaymentStatus
+    - gatewayReference : String
+    - timestamp : LocalDateTime
+    + markSuccess(String) : void
+    + markFailed(String) : void
+  }
+
+  class Review {
+    - id : String
+    - productId : String
+    - userId : String
+    - authorDisplayName : String
+    - comment : String
+    - rating : int
+    - createdAt : LocalDateTime
+    - valid : boolean
+    + toPublicDisplay() : String
+  }
+
+  class ProductFilter <<final>> {
+    - categoryId : String
+    - minPrice : Double
+    - maxPrice : Double
+    - brand : String
+    - minRating : Integer
+    - onlyInStock : boolean
+    + toSpecification() : ProductSpecification
+  }
+
+  interface ProductSpecification <<functional>> {
+    + isSatisfiedBy(Product) : boolean
+    + and(ProductSpecification) : ProductSpecification
+  }
+
+  class ProductSpecifications <<utility>> {
+    + {static} alwaysTrue() : ProductSpecification
+    + {static} category(String) : ProductSpecification
+    + {static} minPrice(double) : ProductSpecification
+    + {static} maxPrice(double) : ProductSpecification
+    + {static} brand(String) : ProductSpecification
+    + {static} minRating(int) : ProductSpecification
+    + {static} inStock() : ProductSpecification
+  }
+
+  enum UserRole {
+    CUSTOMER
+    ADMIN
+  }
+
+  enum OrderStatus {
+    PENDING_PAYMENT
+    PAID
+    CANCELLED
+  }
+
+  enum PaymentStatus {
+    PENDING
+    SUCCESS
+    FAILED
+  }
+
+  enum SortOption {
+    CHEAPEST
+    MOST_EXPENSIVE
+    NEWEST
+    MOST_POPULAR
+    HIGHEST_RATED
+    - comparator : Comparator<Product>
+    + comparator() : Comparator<Product>
+  }
+}
+
+package "org.example.repository" {
+  interface UserRepository {
+    + save(User) : void
+    + findById(String) : Optional<User>
+    + findByEmail(String) : Optional<User>
+    + findByPhone(String) : Optional<User>
+    + findAll() : List<User>
+  }
+  class InMemoryUserRepository <<final>> {
+    - usersById : Map<String, User>
+  }
+
+  interface CategoryRepository {
+    + save(Category) : void
+    + findById(String) : Optional<Category>
+    + findAll() : List<Category>
+  }
+  class InMemoryCategoryRepository <<final>> {
+    - categoriesById : Map<String, Category>
+  }
+
+  interface ProductRepository {
+    + save(Product) : void
+    + findById(String) : Optional<Product>
+    + findAll() : List<Product>
+  }
+  class InMemoryProductRepository <<final>> {
+    - productsById : Map<String, Product>
+  }
+
+  interface OrderRepository {
+    + save(Order) : void
+    + findById(String) : Optional<Order>
+    + findAll() : List<Order>
+  }
+  class InMemoryOrderRepository <<final>> {
+    - ordersById : Map<String, Order>
+  }
+
+  interface PaymentRepository {
+    + save(Payment) : void
+    + findById(String) : Optional<Payment>
+    + findByOrderId(String) : List<Payment>
+    + findAll() : List<Payment>
+  }
+  class InMemoryPaymentRepository <<final>> {
+    - paymentsById : Map<String, Payment>
+  }
+
+  interface CartRepository {
+    + save(Cart) : void
+    + findByUserId(String) : Optional<Cart>
+  }
+  class InMemoryCartRepository <<final>> {
+    - cartsByUserId : Map<String, Cart>
+  }
+}
+
+package "org.example.security" {
+  interface PasswordHasher {
+    + hash(String) : String
+  }
+  class Sha256PasswordHasher <<final>> {
+    + hash(String) : String
+  }
+  interface CurrentUserProvider {
+    + getCurrentUser() : User
+    + requireLoggedInUser() : User
+    + requireAdminUser() : User
+  }
+}
+
+package "org.example.service" {
+  class AuthService {
+    - currentUser : User
+    + register(String, String, String, String, UserRole) : User
+    + login(String, String) : User
+    + logout() : void
+    + recoverPassword(String, String) : void
+    + getCurrentUser() : User
+    + requireLoggedInUser() : User
+    + requireAdminUser() : User
+  }
+
+  class UniqueIdentifierChecker {
+    + check(String, String, String) : void
+  }
+
+  class UserService {
+    + getProfile() : User
+    + updateProfile(String, String, String) : void
+    + addAddress(String, String, String, String, String, String, String, boolean) : Address
+    + updateAddress(String, String, String, String, String, String, String, String, boolean) : void
+    + removeAddress(String) : void
+    + getUserAddresses() : List<Address>
+  }
+
+  class CategoryService {
+    + createCategory(String, String) : Category
+    + getActiveCategories() : List<Category>
+    + getCategoryById(String) : Category
+  }
+
+  interface ProductCatalog {
+    + getActiveProducts() : List<Product>
+    + getProductDetailsForCustomer(String) : Product
+    + requireProduct(String) : Product
+    + searchProducts(String) : List<Product>
+    + filterProducts(ProductFilter) : List<Product>
+    + sortProducts(List<Product>, SortOption) : List<Product>
+    + getProductsByCategory(String) : List<Product>
+  }
+
+  class ProductCatalogService {
+    - MAX_SEARCH_LENGTH : int = 100
+    + getActiveProducts() : List<Product>
+    + getProductDetailsForCustomer(String) : Product
+    + requireProduct(String) : Product
+    + searchProducts(String) : List<Product>
+    + filterProducts(ProductFilter) : List<Product>
+    + sortProducts(List<Product>, SortOption) : List<Product>
+    + getProductsByCategory(String) : List<Product>
+  }
+
+  interface InventoryService {
+    + requireProduct(String) : Product
+    + getInventoryForAdmin() : List<Product>
+    + adjustStockByAdmin(String, int) : void
+    + decreaseStockForPurchase(String, int) : void
+  }
+
+  class ProductInventoryService {
+    + requireProduct(String) : Product
+    + getInventoryForAdmin() : List<Product>
+    + adjustStockByAdmin(String, int) : void
+    + decreaseStockForPurchase(String, int) : void
+  }
+
+  interface ProductManagement {
+    + createProduct(String, String, String, double, int, String, List<String>) : Product
+    + updateProduct(String, String, String, String, double, int, String) : void
+    + deactivateProduct(String) : void
+  }
+
+  class ProductManagementService {
+    + createProduct(String, String, String, double, int, String, List<String>) : Product
+    + updateProduct(String, String, String, String, double, int, String) : void
+    + deactivateProduct(String) : void
+  }
+
+  class CartService {
+    + getMyCart() : Cart
+    + addToCart(String, int) : void
+    + updateQuantity(String, int) : void
+    + removeFromCart(String) : void
+    + clearMyCart() : void
+  }
+
+  class CheckoutService {
+    + previewCheckoutTotal() : double
+    + placeOrder(String) : Order
+    - validateCartForCheckout() : Cart
+  }
+
+  class OrderQueryService {
+    + getMyOrders() : List<Order>
+    + getMyOrderDetails(String) : Order
+    + getAllOrdersForAdmin(OrderStatus) : List<Order>
+    + hasUserPurchasedProduct(String, String) : boolean
+  }
+
+  interface PaymentGateway {
+    + authorize(String, double) : PaymentAuthorization
+  }
+
+  class PaymentAuthorization <<record>> {
+    + approved : boolean
+    + confirmedAmount : double
+    + reference : String
+    + failureReason : String
+    + {static} approved(double, String) : PaymentAuthorization
+    + {static} declined(String) : PaymentAuthorization
+  }
+
+  class SimulatedPaymentGateway <<final>> {
+    - approve : boolean
+    + authorize(String, double) : PaymentAuthorization
+  }
+
+  class PaymentService {
+    + processOrderPayment(String, PaymentGateway) : Payment
+    + processOrderPayment(String, boolean) : Payment
+    - verifyGatewayCallback(Payment, Order, PaymentAuthorization) : void
+  }
+
+  class ReviewService {
+    + addReviewAndRating(String, String, int) : Review
+    + getPublicReviewsForProduct(String) : List<String>
+  }
+}
+
+' ---------- Domain relationships ----------
+User "1" *-- "0..*" Address : owns
+User "1" --> "1" Cart : owns >
+Cart "1" *-- "0..*" CartItem : contains
+CartItem "*" --> "1" Product : refers to
+Category "1" -- "0..*" Product : classifies >
+Product "1" *-- "0..*" Review : receives
+User "1" --> "0..*" Order : places
+Order "1" *-- "1..*" OrderItem : snapshots
+Order "*" --> "1" Address : ships to
+Order "1" -- "0..*" Payment : settled by >
+ProductFilter ..> ProductSpecification : creates
+ProductSpecifications ..> ProductSpecification : creates
+SortOption ..> Product : sorts
+ProductSpecification ..> Product : evaluates
+
+' ---------- Repository contracts ----------
+UserRepository <|.. InMemoryUserRepository
+CategoryRepository <|.. InMemoryCategoryRepository
+ProductRepository <|.. InMemoryProductRepository
+OrderRepository <|.. InMemoryOrderRepository
+PaymentRepository <|.. InMemoryPaymentRepository
+CartRepository <|.. InMemoryCartRepository
+
+' ---------- Security contracts ----------
+PasswordHasher <|.. Sha256PasswordHasher
+AuthService ..|> CurrentUserProvider
+
+' ---------- Application service wiring ----------
+AuthService --> UserRepository
+AuthService --> PasswordHasher
+AuthService --> UniqueIdentifierChecker
+UniqueIdentifierChecker --> UserRepository
+UserService --> CurrentUserProvider
+UserService --> UniqueIdentifierChecker
+CategoryService --> CategoryRepository
+
+ProductCatalogService ..|> ProductCatalog
+ProductCatalogService --> ProductRepository
+ProductCatalogService --> CategoryService
+ProductInventoryService ..|> InventoryService
+ProductInventoryService --> ProductRepository
+ProductInventoryService --> CurrentUserProvider
+ProductManagementService ..|> ProductManagement
+ProductManagementService --> ProductRepository
+ProductManagementService --> CategoryService
+ProductManagementService --> CurrentUserProvider
+
+CartService --> CartRepository
+CartService --> CurrentUserProvider
+CartService --> ProductCatalog
+CheckoutService --> CurrentUserProvider
+CheckoutService --> CartService
+CheckoutService --> OrderRepository
+OrderQueryService --> CurrentUserProvider
+OrderQueryService --> OrderRepository
+
+PaymentService --> CurrentUserProvider
+PaymentService --> OrderQueryService
+PaymentService --> InventoryService
+PaymentService --> PaymentRepository
+PaymentService ..> PaymentGateway
+PaymentGateway ..> PaymentAuthorization
+SimulatedPaymentGateway ..|> PaymentGateway
+
+ReviewService --> CurrentUserProvider
+ReviewService --> ProductCatalog
+ReviewService --> OrderQueryService
+
+@enduml
