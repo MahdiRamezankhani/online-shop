@@ -1,198 +1,232 @@
-# Online Shop - Phase 1 Part 2 (Domain Model & Layered Java Implementation)
+# Online Shop — Software Design Project (Phase 2)
 
-## 1. Domain Modeling Overview
+A console-based online shop written in Java 17, refactored for the Software Design course at
+Amirkabir University of Technology (AUT). The project demonstrates a layered object-oriented
+design, a complete UML model set, and a documented application of the SOLID principles to a real
+codebase.
 
-### 1.1 Entities, Value Objects, and Enumerations
-* **Entities (Identity-based lifecycle):**
-  * `User`: Represents a registered customer or system administrator, holding profile attributes, active state, and shipping addresses.
-  * `Category`: Represents a product classification with active/inactive state management.
-  * `Product`: Represents a store item with name, brand, description, unit price, stock quantity, category, images, customer reviews, and active status.
-  * `Cart`: Represents a customer's shopping cart managing selected items and system-calculated totals.
-  * `Order`: Represents a finalized checkout transaction containing immutable order items, shipping address, total payable amount, and order status.
-  * `Payment`: Represents a payment transaction linked to an order, tracking payment status and gateway reference codes.
-  * `Review`: Represents a verified customer review and 1-to-5 rating on a purchased product.
-* **Value Objects (Attribute-based, immutable):**
-  * `Address`: Immutable shipping address details (title, recipient, phone, country, city, street, postal code, default flag).
-  * `CartItem`: Pairs a `Product` reference with a positive quantity inside a `Cart`.
-  * `OrderItem`: Captures a historical snapshot (`productId`, `productName`, `unitPrice`, `quantity`) at order placement time so past orders remain intact even if a product is edited or deactivated.
-  * `ProductFilter`: Encapsulates multi-criteria product filtering rules (category, min/max price, brand, minimum rating, in-stock flag).
-* **Enumerations:**
-  * `UserRole`: `CUSTOMER`, `ADMIN`
-  * `OrderStatus`: `PENDING_PAYMENT`, `PAID`, `CANCELLED`
-  * `PaymentStatus`: `PENDING`, `SUCCESS`, `FAILED`
-  * `SortOption`: `CHEAPEST`, `MOST_EXPENSIVE`, `NEWEST`, `MOST_POPULAR`, `HIGHEST_RATED`
-
-### 1.2 Class Relationships & Multiplicities
-
-| Source Class | Target Class | Multiplicity | Relationship Type & Direction | Domain Rule Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `User` | `Address` | `1` to `0..*` | Composition (`User` -> `Address`) | A user can manage multiple shipping addresses in their profile. |
-| `User` | `Cart` | `1` to `1` | Association (`Cart` references `userId`) | Each authenticated customer owns a single active shopping cart. |
-| `Cart` | `CartItem` | `1` to `0..*` | Composition (`Cart` -> `CartItem`) | A shopping cart contains zero or more line items. |
-| `CartItem` | `Product` | `*` to `1` | Association (`CartItem` -> `Product`) | Each cart item references an active product. |
-| `Category` | `Product` | `1` to `0..*` | Association (`Product` -> `Category`) | Every product belongs to exactly one valid category. |
-| `Product` | `Review` | `1` to `0..*` | Composition (`Product` -> `Review`) | A product aggregates all valid reviews and ratings submitted for it. |
-| `User` | `Order` | `1` to `0..*` | Association (`Order` references `userId`) | A customer can place multiple orders over time. |
-| `Order` | `OrderItem` | `1` to `1..*` | Composition (`Order` -> `OrderItem`) | An order contains at least one purchased item snapshot. |
-| `Order` | `Address` | `*` to `1` | Association (`Order` -> `Address`) | Each order is shipped to a selected address owned by the customer. |
-| `Order` | `Payment` | `1` to `0..*` | Association (`Payment` references `orderId`) | An order may have multiple failed payment attempts and at most one successful payment. |
+> Phase 1 delivered the domain model and a working layered implementation. Phase 2 preserves that
+> behaviour, removes the design debt identified in review, and adds the required UML and
+> engineering documentation.
 
 ---
 
-## 2. Mermaid UML Class Diagram
+## 1. Overview
 
-```mermaid
-classDiagram
-    class User {
-        -String id
-        -String fullName
-        -String email
-        -String phone
-        -String passwordHash
-        -UserRole role
-        -boolean active
-        -LocalDateTime createdAt
-        -List~Address~ addresses
-        +verifyPassword(String) boolean
-        +updatePasswordHash(String) void
-        +updateProfile(String, String, String) void
-        +addAddress(Address) void
-        +updateAddress(String, Address) void
-        +removeAddress(String) void
-        +activate() void
-        +deactivate() void
-    }
+The application simulates the complete customer journey of an online shop:
 
-    class Address {
-        <<Value Object>>
-        -String id
-        -String title
-        -String recipientName
-        -String phoneNumber
-        -String country
-        -String city
-        -String streetAddress
-        -String postalCode
-        -boolean defaultAddress
-        +withDefault(boolean) Address
-        +formatAddress() String
-    }
+1. A visitor registers, logs in and maintains a profile with shipping addresses.
+2. Customers browse a catalog, search/filter/sort products and inspect reviews.
+3. Products are added to a cart with stock validation.
+4. Checkout snapshots cart items into an order and clears the cart.
+5. Payment is authorized by a gateway abstraction; a successful payment deducts stock and marks the
+   order as paid. Failed attempts may be retried.
+6. Only customers with a paid order for a product may review it.
+7. Administrators maintain inventory, create/edit/deactivate products and monitor orders.
 
-    class Category {
-        -String id
-        -String name
-        -String description
-        -boolean active
-        +updateDetails(String, String) void
-        +activate() void
-        +deactivate() void
-    }
+All state is held in memory and is lost when the JVM exits. This is intentional: the assignment
+does not specify a database, server or external service, so none was invented.
 
-    class Product {
-        -String id
-        -String name
-        -String brand
-        -String description
-        -double price
-        -int stockQuantity
-        -Category category
-        -List~String~ imageUrls
-        -List~Review~ reviews
-        -boolean active
-        -int salesCount
-        -LocalDateTime createdAt
-        +updateDetails(String, String, String, double, int, Category) void
-        +adjustStock(int) void
-        +decreaseStockForPurchase(int) void
-        +addReview(Review) void
-        +getAverageRating() double
-        +activate() void
-        +deactivate() void
-    }
+## 2. Objectives
 
-    class Review {
-        -String id
-        -String productId
-        -String userId
-        -String authorDisplayName
-        -String comment
-        -int rating
-        -LocalDateTime createdAt
-        -boolean valid
-        +toPublicDisplay() String
-    }
+- Model a realistic e-commerce domain with entities, value objects and clear invariants.
+- Apply a layered architecture with explicit dependency direction.
+- Remove SRP/OCP/ISP/DIP violations without changing observable behaviour.
+- Produce a consistent, editable UML 2.x model (class, object, activity, component, deployment and
+  an optional sequence diagram).
+- Establish a review-oriented Git workflow and a maintainable documentation set.
 
-    class Cart {
-        -String userId
-        -Map~String, CartItem~ items
-        +addItem(Product, int) void
-        +updateQuantity(String, int) void
-        +removeItem(String) void
-        +clear() void
-        +calculateTotalAmount() double
-    }
+## 3. Main features
 
-    class CartItem {
-        <<Value Object>>
-        -Product product
-        -int quantity
-        +getSubtotal() double
-    }
+| Area | Implemented behaviour |
+| :--- | :--- |
+| Accounts | Register, login by e-mail or phone, logout, password recovery, role guard (`CUSTOMER` / `ADMIN`) |
+| Profile | View/edit profile, add/update/remove shipping addresses, default-address management |
+| Catalog | Active products, details, reviews, categories, keyword search (max 100 chars) |
+| Filtering | Category, min/max price, brand, minimum rating, in-stock flag |
+| Sorting | Cheapest, most expensive, newest, most popular, highest rated |
+| Cart | Add, change quantity, remove, clear, live totals, stock checks |
+| Checkout | Address selection, system-calculated total, immutable item snapshots, cart clearing |
+| Payment | Gateway authorization, amount verification, success/failure states, retry, stock deduction |
+| Orders | Customer history and details, admin filtering by status |
+| Reviews | Verified-purchase rule, 1–5 rating, validated comments, average rating |
+| Administration | Inventory view, stock adjustment, product create/edit/deactivate, order monitoring |
 
-    class Order {
-        -String id
-        -String userId
-        -List~OrderItem~ items
-        -Address shippingAddress
-        -double totalAmount
-        -OrderStatus status
-        -LocalDateTime createdAt
-        +markAsPaid() void
-        +isPayable() boolean
-    }
+## 4. Technologies
 
-    class OrderItem {
-        <<Value Object>>
-        -String productId
-        -String productName
-        -double unitPrice
-        -int quantity
-        +getSubtotal() double
-    }
+- **Java 17** (records, switch expressions, `List.copyOf`, streams)
+- **Maven 3.9** (build and dependency management)
+- **JUnit 5.10.2** (unit and integration tests)
+- **PlantUML 1.2024.8** (UML sources; PNG/SVG exports)
+- No external runtime libraries, database or web framework.
 
-    class Payment {
-        -String id
-        -String orderId
-        -double amount
-        -PaymentStatus status
-        -String gatewayReference
-        -LocalDateTime timestamp
-        +markSuccess(String) void
-        +markFailed(String) void
-    }
+## 5. Architecture
 
-    User "1" *-- "0..*" Address : owns
-    User "1" --> "1" Cart : has
-    Cart "1" *-- "0..*" CartItem : contains
-    CartItem "*" --> "1" Product : refers to
-    Category "1" <-- "0..*" Product : belongs to
-    Product "1" *-- "0..*" Review : has
-    User "1" --> "0..*" Order : places
-    Order "1" *-- "1..*" OrderItem : includes
-    Order "*" --> "1" Address : ships to
-    Order "1" <-- "0..*" Payment : processes
+The final design is a layered, dependency-inverted architecture:
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Presentation        org.example.cli                          │
+│ ConsoleApp + focused menus + formatters + ConsoleIO          │
+└───────────────────────────────┬──────────────────────────────┘
+                                │ depends on service ports
+┌───────────────────────────────▼──────────────────────────────┐
+│ Application services  org.example.service                   │
+│ Auth/Profile, Catalog, Inventory, Product Management,        │
+│ Cart, Checkout, Order Queries, Payment, Reviews              │
+└───────────────┬───────────────────────────────┬──────────────┘
+                │ uses                          │ implements ports
+┌───────────────▼──────────────┐   ┌────────────▼──────────────┐
+│ Domain model                 │   │ Infrastructure            │
+│ org.example.model            │   │ repositories, SHA-256,    │
+│ entities, value objects,     │   │ simulated gateway         │
+│ specifications, enums        │   │ org.example.repository    │
+└──────────────────────────────┘   └───────────────────────────┘
 ```
 
----
+- `ShopApplication` is the composition root: it constructs repositories, the password hasher, the
+  gateway and all services, then injects them into the CLI.
+- High-level services depend on narrow ports (`ProductCatalog`, `InventoryService`,
+  `ProductManagement`, `CurrentUserProvider`, `PaymentGateway`, `PasswordHasher`, repository
+  interfaces), not on concrete implementations.
+- `ProductFilter` is translated into a composed `ProductSpecification`; `SortOption` owns its
+  comparator.
 
-## 3. Build, Test, and Run Instructions
+## 6. Directory structure
 
-1. **Run Unit Tests:**
-   ```bash
-   mvn clean test
-   ```
-2. **Compile & Run Interactive CLI:**
-   ```bash
-   mvn compile exec:java -Dexec.mainClass="org.example.Main"
-   ```
-   Or open `online-shop` in **IntelliJ IDEA** and run `org.example.Main`.
+```
+online-shop/
+├── pom.xml
+├── README.md
+├── docs/
+│   ├── design-document.md              # final report (PDF-ready)
+│   ├── solid-refactoring-report.md     # detailed SOLID review
+│   ├── git-workflow.md                 # branch/PR/commit policy
+│   └── diagrams/
+│       ├── class-diagram.puml          # domain + application layers
+│       ├── class-diagram-presentation.puml
+│       ├── object-diagram.puml
+│       ├── activity-diagram.puml
+│       ├── component-diagram.puml
+│       ├── deployment-diagram.puml
+│       ├── sequence-diagram.puml
+│       └── *.png / *.svg               # rendered exports
+├── src/main/java/org/example/
+│   ├── Main.java                       # entry point + seed data
+│   ├── ShopApplication.java            # composition root
+│   ├── cli/                            # ConsoleApp, ConsoleIO, menus, formatters
+│   ├── model/                          # entities, value objects, enums, specifications
+│   ├── repository/                     # repository interfaces + in-memory implementations
+│   ├── security/                       # PasswordHasher, CurrentUserProvider
+│   └── service/                        # application services and ports
+└── src/test/java/org/example/
+    └── OnlineShopTest.java             # 6 automated tests
+```
+
+## 7. Build, test and run
+
+### Prerequisites
+
+- JDK 17 or newer
+- Maven 3.8+
+
+### Commands
+
+```bash
+# Run the test suite
+mvn clean test
+
+# Build the executable JAR
+mvn clean package
+
+# Run the application
+java -jar target/online-shop-1.0-SNAPSHOT.jar
+
+# Alternative (uses exec-maven-plugin)
+mvn exec:java
+```
+
+On startup `Main` seeds one administrator, two categories and two products, and prints the seeded
+administrator credentials. Seed data is defined in `Main#seedInitialData`; change it before any real
+deployment. There is no configuration file or database.
+
+### Test evidence
+
+`mvn clean test` runs 6 tests covering registration/profile, catalog search/filter/sort, the full
+cart → checkout → failed payment → successful payment → review flow, order-history preservation
+after deactivation, password hashing, and gateway substitutability. See
+`src/test/java/org/example/OnlineShopTest.java`.
+
+## 8. UML model
+
+All sources are editable PlantUML. Rendered PNG and SVG exports live next to the sources.
+
+| Diagram | Source | Rendered |
+| :--- | :--- | :--- |
+| Class (domain + application) | [`class-diagram.puml`](docs/diagrams/class-diagram.puml) | [`PNG`](docs/diagrams/class-diagram.png) · [`SVG`](docs/diagrams/class-diagram.svg) |
+| Class (presentation) | [`class-diagram-presentation.puml`](docs/diagrams/class-diagram-presentation.puml) | [`PNG`](docs/diagrams/class-diagram-presentation.png) · [`SVG`](docs/diagrams/class-diagram-presentation.svg) |
+| Object | [`object-diagram.puml`](docs/diagrams/object-diagram.puml) | [`PNG`](docs/diagrams/object-diagram.png) · [`SVG`](docs/diagrams/object-diagram.svg) |
+| Activity | [`activity-diagram.puml`](docs/diagrams/activity-diagram.puml) | [`PNG`](docs/diagrams/activity-diagram.png) · [`SVG`](docs/diagrams/activity-diagram.svg) |
+| Component | [`component-diagram.puml`](docs/diagrams/component-diagram.puml) | [`PNG`](docs/diagrams/component-diagram.png) · [`SVG`](docs/diagrams/component-diagram.svg) |
+| Deployment | [`deployment-diagram.puml`](docs/diagrams/deployment-diagram.puml) | [`PNG`](docs/diagrams/deployment-diagram.png) · [`SVG`](docs/diagrams/deployment-diagram.svg) |
+| Sequence (bonus) | [`sequence-diagram.puml`](docs/diagrams/sequence-diagram.puml) | [`PNG`](docs/diagrams/sequence-diagram.png) · [`SVG`](docs/diagrams/sequence-diagram.svg) |
+
+The class model is split into two views so both remain readable: the domain/application view and
+the presentation view. Together they cover every production class and interface.
+
+Regenerate exports with:
+
+```bash
+java -jar plantuml.jar -tpng docs/diagrams/*.puml
+java -jar plantuml.jar -tsvg docs/diagrams/*.puml
+```
+
+## 9. SOLID refactoring summary
+
+| Principle | Problem in Phase 1 | Phase 2 refactoring |
+| :--- | :--- | :--- |
+| **SRP** | `ShopCli` did routing, parsing and formatting; `AuthService` mixed storage, hashing, uniqueness and session state; `ProductService` mixed catalog, admin and stock; services owned their maps | Split CLI into `ConsoleApp` + 8 menus + formatters; extracted `UserRepository`, `PasswordHasher`, `UniqueIdentifierChecker`; split catalog/admin/inventory; extracted six repositories |
+| **OCP** | `sortProducts` switch; hard-coded filter chain; hard-coded gateway boolean | `SortOption` owns comparators; `ProductSpecification` composition; `PaymentGateway` port with `SimulatedPaymentGateway` |
+| **LSP** | No inheritance hierarchy existed | Verified new interface implementations honour their contracts; added a custom-gateway test |
+| **ISP** | One 8-argument CLI constructor; broad service dependencies | Narrow ports (`ProductCatalog`, `InventoryService`, `ProductManagement`, `CurrentUserProvider`, repositories); each menu depends only on what it uses |
+| **DIP** | Services depended on concrete `AuthService`, `ProductService` and in-memory maps | Constructor injection of ports; `ShopApplication` composition root; repository interfaces |
+
+The full analysis (violation, affected classes, rationale, refactoring, result) is in
+[`docs/solid-refactoring-report.md`](docs/solid-refactoring-report.md). The final report is
+[`docs/design-document.md`](docs/design-document.md).
+
+## 10. Collaborations and Git workflow
+
+- `main` — stable, verified version.
+- `develop` — integration branch.
+- Personal branches and feature branches follow the policy in
+  [`docs/git-workflow.md`](docs/git-workflow.md).
+- Commit messages use `<type>: <summary>` with the allowed types `init`, `feat`, `fix`, `style`,
+  `refactor`, `docs`, `chore`; summaries are imperative and at most 72 characters.
+
+> **Repository status:** this workspace is a local repository. GitHub Pull Requests and the
+> cross-review by the second team member must be performed on the remote after the branches are
+> pushed; no review or PR is claimed here.
+
+## 11. Team
+
+| Role | Name | Student ID | GitHub |
+| :--- | :--- | :--- | :--- |
+| Software architect / developer | _[Team Member 1]_ | _[Student ID]_ | _[@username]_ |
+| Reviewer / developer | _[Team Member 2]_ | _[Student ID]_ | _[@username]_ |
+
+Replace the placeholders with the actual team information before submission.
+
+## 12. Known limitations
+
+- In-memory repositories: no durability, transactions or concurrent access control.
+- SHA-256 without salt is retained from Phase 1 for behavioural compatibility; production code
+  should use BCrypt/Argon2.
+- Stock deduction iterates order items without a transaction; a mid-loop failure can leave a
+  partially updated inventory (pre-existing limitation, documented rather than silently changed).
+- The payment gateway is a deterministic simulator, not a real provider integration.
+
+## 13. License
+
+Developed for the Software Design course at Amirkabir University of Technology. For educational
+use.
