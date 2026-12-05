@@ -10,6 +10,9 @@ public class Cart {
     private final Map<String, CartItem> items;
 
     public Cart(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("Cart owner ID cannot be empty.");
+        }
         this.userId = userId;
         this.items = new LinkedHashMap<>();
     }

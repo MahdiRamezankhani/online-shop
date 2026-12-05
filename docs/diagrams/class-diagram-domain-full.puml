@@ -1,0 +1,320 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 9
+skinparam classFontSize 11
+skinparam classAttributeFontSize 8
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 12
+skinparam ranksep 18
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #4A5568
+  ArrowColor #4A5568
+}
+hide circle
+hide empty members
+title Online Shop - Complete class diagram - domain model (all members)
+legend right
+  Complete member view: constructors, fields, accessors and business methods.
+  Visibility: - private, # protected, + public.
+end legend
+
+package "org.example.model" {
+  class Address <<final>> {
+    - {readOnly} id : String
+    - {readOnly} title : String
+    - {readOnly} recipientName : String
+    - {readOnly} phoneNumber : String
+    - {readOnly} country : String
+    - {readOnly} city : String
+    - {readOnly} streetAddress : String
+    - {readOnly} postalCode : String
+    - {readOnly} defaultAddress : boolean
+    + Address(String, String, String, String, String, String, String, String, boolean)
+    - validate(String, String, String, String, String, String, String, String) : void
+    - isBlank(String) : boolean
+    + withDefault(boolean) : Address
+    + getId() : String
+    + getTitle() : String
+    + getRecipientName() : String
+    + getPhoneNumber() : String
+    + getCountry() : String
+    + getCity() : String
+    + getStreetAddress() : String
+    + getPostalCode() : String
+    + isDefaultAddress() : boolean
+    + formatAddress() : String
+    + equals(Object) : boolean
+    + hashCode() : int
+  }
+
+  class Cart {
+    - {readOnly} userId : String
+    - {readOnly} items : Map<String, CartItem>
+    + Cart(String)
+    + addItem(Product, int) : void
+    + updateQuantity(String, int) : void
+    + removeItem(String) : void
+    + clear() : void
+    + calculateTotalAmount() : double
+    + getTotalItemCount() : int
+    + isEmpty() : boolean
+    + getUserId() : String
+    + getItems() : List<CartItem>
+  }
+
+  class CartItem <<final>> {
+    - {readOnly} product : Product
+    - {readOnly} quantity : int
+    + CartItem(Product, int)
+    + getSubtotal() : double
+    + getProduct() : Product
+    + getQuantity() : int
+    + equals(Object) : boolean
+    + hashCode() : int
+  }
+
+  class Category {
+    - {readOnly} id : String
+    - name : String
+    - description : String
+    - active : boolean
+    + Category(String, String, String)
+    + updateDetails(String, String) : void
+    + activate() : void
+    + deactivate() : void
+    + getId() : String
+    + getName() : String
+    + getDescription() : String
+    + isActive() : boolean
+  }
+
+  class Order {
+    - {readOnly} id : String
+    - {readOnly} userId : String
+    - {readOnly} items : List<OrderItem>
+    - {readOnly} shippingAddress : Address
+    - {readOnly} totalAmount : double
+    - status : OrderStatus
+    - {readOnly} createdAt : LocalDateTime
+    + Order(String, String, List<OrderItem>, Address)
+    + markAsPaid() : void
+    + isPayable() : boolean
+    + getId() : String
+    + getUserId() : String
+    + getItems() : List<OrderItem>
+    + getShippingAddress() : Address
+    + getTotalAmount() : double
+    + getStatus() : OrderStatus
+    + getCreatedAt() : LocalDateTime
+  }
+
+  class OrderItem <<final>> {
+    - {readOnly} productId : String
+    - {readOnly} productName : String
+    - {readOnly} unitPrice : double
+    - {readOnly} quantity : int
+    + OrderItem(String, String, double, int)
+    + getSubtotal() : double
+    + getProductId() : String
+    + getProductName() : String
+    + getUnitPrice() : double
+    + getQuantity() : int
+    + equals(Object) : boolean
+    + hashCode() : int
+  }
+
+  enum OrderStatus {
+    PENDING_PAYMENT
+    PAID
+    CANCELLED
+  }
+
+  class Payment {
+    - {readOnly} id : String
+    - {readOnly} orderId : String
+    - {readOnly} amount : double
+    - status : PaymentStatus
+    - gatewayReference : String
+    - {readOnly} timestamp : LocalDateTime
+    + Payment(String, String, double)
+    + markSuccess(String) : void
+    + markFailed(String) : void
+    + getId() : String
+    + getOrderId() : String
+    + getAmount() : double
+    + getStatus() : PaymentStatus
+    + getGatewayReference() : String
+    + getTimestamp() : LocalDateTime
+  }
+
+  enum PaymentStatus {
+    PENDING
+    SUCCESS
+    FAILED
+  }
+
+  class Product {
+    - {readOnly} id : String
+    - name : String
+    - brand : String
+    - description : String
+    - price : double
+    - stockQuantity : int
+    - category : Category
+    - {readOnly} imageUrls : List<String>
+    - {readOnly} reviews : List<Review>
+    - active : boolean
+    - salesCount : int
+    - {readOnly} createdAt : LocalDateTime
+    + Product(String, String, String, String, double, int, Category, List<String>)
+    - validateProductFields(String, double, int, Category) : void
+    + updateDetails(String, String, String, double, int, Category) : void
+    + adjustStock(int) : void
+    + decreaseStockForPurchase(int) : void
+    + isAvailableForPurchase(int) : boolean
+    + activate() : void
+    + deactivate() : void
+    + addReview(Review) : void
+    + getAverageRating() : double
+    + getId() : String
+    + getName() : String
+    + getBrand() : String
+    + getDescription() : String
+    + getPrice() : double
+    + getStockQuantity() : int
+    + getCategory() : Category
+    + getImageUrls() : List<String>
+    + getReviews() : List<Review>
+    + isActive() : boolean
+    + getSalesCount() : int
+    + getCreatedAt() : LocalDateTime
+  }
+
+  class ProductFilter <<final>> {
+    - {readOnly} categoryId : String
+    - {readOnly} minPrice : Double
+    - {readOnly} maxPrice : Double
+    - {readOnly} brand : String
+    - {readOnly} minRating : Integer
+    - {readOnly} onlyInStock : boolean
+    + ProductFilter(String, Double, Double, String, Integer, boolean)
+    + toSpecification() : ProductSpecification
+    + getCategoryId() : String
+    + getMinPrice() : Double
+    + getMaxPrice() : Double
+    + getBrand() : String
+    + getMinRating() : Integer
+    + isOnlyInStock() : boolean
+    + equals(Object) : boolean
+    + hashCode() : int
+  }
+
+  interface ProductSpecification {
+    + {abstract} isSatisfiedBy(Product) : boolean
+    + and(ProductSpecification) : default ProductSpecification
+  }
+
+  class ProductSpecifications <<final>> {
+    - ProductSpecifications()
+    + {static} alwaysTrue() : ProductSpecification
+    + {static} category(String) : ProductSpecification
+    + {static} minPrice(double) : ProductSpecification
+    + {static} maxPrice(double) : ProductSpecification
+    + {static} brand(String) : ProductSpecification
+    + {static} minRating(int) : ProductSpecification
+    + {static} inStock() : ProductSpecification
+  }
+
+  class Review {
+    - {static} {readOnly} MAX_COMMENT_LENGTH : int
+    - {readOnly} id : String
+    - {readOnly} productId : String
+    - {readOnly} userId : String
+    - {readOnly} authorDisplayName : String
+    - {readOnly} comment : String
+    - {readOnly} rating : int
+    - {readOnly} createdAt : LocalDateTime
+    - valid : boolean
+    + Review(String, String, String, String, String, int)
+    + toPublicDisplay() : String
+    + getId() : String
+    + getProductId() : String
+    + getUserId() : String
+    + getAuthorDisplayName() : String
+    + getComment() : String
+    + getRating() : int
+    + getCreatedAt() : LocalDateTime
+    + isValid() : boolean
+  }
+
+  enum SortOption {
+    CHEAPEST
+    MOST_EXPENSIVE
+    NEWEST
+    MOST_POPULAR
+    HIGHEST_RATED
+    - {readOnly} comparator : Comparator<Product>
+    + comparator() : Comparator<Product>
+  }
+
+  class User {
+    - {static} {readOnly} EMAIL_PATTERN : regex.Pattern
+    - {readOnly} id : String
+    - fullName : String
+    - email : String
+    - phone : String
+    - passwordHash : String
+    - {readOnly} role : UserRole
+    - active : boolean
+    - {readOnly} createdAt : LocalDateTime
+    - {readOnly} addresses : List<Address>
+    + User(String, String, String, String, String, UserRole)
+    + verifyPassword(String) : boolean
+    + updatePasswordHash(String) : void
+    + updateProfile(String, String, String) : void
+    + addAddress(Address) : void
+    + updateAddress(String, Address) : void
+    + removeAddress(String) : void
+    + findAddressById(String) : Optional<Address>
+    - clearDefaultAddresses() : void
+    + activate() : void
+    + deactivate() : void
+    + getId() : String
+    + getFullName() : String
+    + getEmail() : String
+    + getPhone() : String
+    + getRole() : UserRole
+    + isActive() : boolean
+    + getCreatedAt() : LocalDateTime
+    + getAddresses() : List<Address>
+  }
+
+  enum UserRole {
+    CUSTOMER
+    ADMIN
+  }
+
+}
+
+' ---------- Domain relationships ----------
+User "1" *-- "0..*" Address : owns
+User "1" --> "1" Cart : owns >
+Cart "1" *-- "0..*" CartItem : contains
+CartItem "*" --> "1" Product : refers to
+Category "1" -- "0..*" Product : classifies >
+Product "1" *-- "0..*" Review : receives
+User "1" --> "0..*" Order : places
+Order "1" *-- "1..*" OrderItem : snapshots
+Order "*" --> "1" Address : ships to
+Order "1" -- "0..*" Payment : settled by >
+ProductFilter ..> ProductSpecification : creates
+ProductSpecifications ..> ProductSpecification : creates
+SortOption ..> Product : sorts
+ProductSpecification ..> Product : evaluates
+
+@enduml
